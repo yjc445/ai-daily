@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 日报</title>
+<style>
+:root{--line:#eceff4;--ink:#101828;--sub:#667085;--brand:#1d4ed8;--chip:#eff6ff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#fff;color:var(--ink);font-size:13px;
+  font-family:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow-x:hidden}
+header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:14px 15px 9px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,#2563eb,#8b5cf6)}
+h1{font-size:13.5px;margin:0;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.date{font-size:11px;color:#a3a9b5}
+.late{font-size:10px;color:#b54708;background:#fffaeb;border:1px solid #fedf89;
+  padding:1px 5px;border-radius:4px;margin-left:2px}
+.hdr-right{display:flex;align-items:center;gap:2px}
+#archive{font-size:11px;color:#667085;text-decoration:none;padding:5px 8px;border-radius:7px}
+#archive:hover{background:#f2f4f7;color:#344054}
+#close{background:none;border:0;font-size:13px;line-height:1;color:#b4bac6;
+  cursor:pointer;padding:5px 7px;border-radius:7px;transition:all .15s}
+#close:hover{background:#f2f4f7;color:#475467}
+
+nav{flex:none;padding:0 14px 10px}
+.seg{display:flex;background:#f2f4f7;border-radius:10px;padding:3px;gap:2px}
+.tab{flex:1;text-align:center;font-size:12px;color:#667085;padding:6px 0;
+  border-radius:8px;cursor:pointer;user-select:none;transition:all .15s}
+.tab:hover{color:#344054}
+.tab.active{background:#fff;color:var(--brand);font-weight:600;
+  box-shadow:0 1px 2px rgba(16,24,40,.08)}
+
+main{flex:1 1 auto;min-height:0;padding:2px 12px 8px;overflow-y:auto;scrollbar-width:thin}
+main::-webkit-scrollbar{width:6px}
+main::-webkit-scrollbar-thumb{background:#e4e7ec;border-radius:3px}
+.card{border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:7px}
+.card:hover{border-color:#dde2ea}
+.chip{display:inline-block;background:var(--chip);color:var(--brand);font-size:10px;
+  padding:1px 5px;border-radius:4px;margin-right:6px;position:relative;top:-1px}
+.t{font-weight:600;font-size:13px;line-height:1.42;display:inline;overflow-wrap:anywhere;word-break:break-word}
+.sum{font-size:11.5px;color:#667085;margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+.meta{margin-top:4px;font-size:10px;color:#a3a9b5;overflow-wrap:anywhere}
+.meta a{color:#2563eb;text-decoration:none}
+.meta a:hover{text-decoration:underline}
+details{margin-top:5px}
+summary{list-style:none;cursor:pointer;font-size:11px;color:#0f766e;
+  font-weight:600;padding:2px 0;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";display:inline-block;width:12px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+.k{font-size:11px;font-weight:600;color:#0f766e;margin:9px 0 2px}
+.v{font-size:11.5px;color:#344054;line-height:1.6;overflow-wrap:anywhere;word-break:break-word}
+
+footer{flex:none;padding:9px 16px 11px;border-top:1px solid #f2f4f7}
+.action{font-size:12px;line-height:1.55;color:#344054}
+.hint{font-size:10.5px;color:#b4bac6;margin-top:5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="dot"></span>
+    <h1>AI 日报</h1>
+    <span class="date" id="date"></span>
+    <span class="late" id="late" style="display:none"></span>
+  </div>
+  <div class="hdr-right">
+    <a id="archive" href="index.html" title="往期">往期</a>
+    <button id="close" title="关闭 (Esc)">✕</button>
+  </div>
+</header>
+<nav><div class="seg" id="tabs"></div></nav>
+<main id="pane"></main>
+<footer>
+  <div class="action" id="action"></div>
+  <div class="hint" id="hint">点标题展开解读 · 点「原文」跳转 · Esc 关闭</div>
+</footer>
+<script>
+const DATA = {
+  "date": "2026-11-28",
+  "action": "今天试着把「AI 干活」改成「AI 干重复活、我干判断活」：列出手头 5 件事，标出哪 3 件单纯是复制粘贴。",
+  "sections": [
+    {
+      "name": "A 区 · AI 实用情报",
+      "items": [
+        {
+          "tag": "白嫖",
+          "title": "Prospero：单文件 C++ 本地编程工具，资源占用低两个数量级",
+          "summary": "一个可执行文件、三种系统、支持 OpenAI/Anthropic 接口，闲置时不占资源。",
+          "source": "GitHub（skeeto/prospero）",
+          "date": "2026-11-27",
+          "url": "https://github.com/skeeto/prospero",
+          "details": [
+            { "k": "是什么", "v": "开发者 Christopher Wellons（skeeto）发布 Prospero：用 C++ 与 Dear ImGui 写的本地 AI 编程工具，编译成 Windows/macOS/Linux 的单文件可执行程序。它兼容 OpenAI 与 Anthropic 的 API，支持 headless 与 SSH 工作流，「被动渲染」——闲置时不消耗资源；作者称资源占用比基于浏览器的同类工具低约两个数量级。发布后在 Hacker News 冲到首页。" },
+            { "k": "为什么重要", "v": "主流 AI 编程工具都是 Electron 网页壳，动辄几百 MB 内存。Prospero 证明「轻量本地客户端」这条路可行，对内存吃紧的笔记本（8GB/16GB）尤其友好。" },
+            { "k": "怎么用 / 我该做什么", "v": "去 release 页拿对应系统的单文件，填上自己的 API key 就能用。适合作为「第二个客户端」——重活交给它，省内存。" },
+            { "k": "我的判断", "v": "AI 工具正在经历「桌面化」：从网页壳回到原生程序。性能敏感的人会先迁移。" }
+          ]
+        },
+        {
+          "tag": "省钱",
+          "title": "腾讯开源 DFly2：推理提速 81%，端到端近 3 倍",
+          "summary": "0.85B 的投机解码器复用目标模型的 KV cache，vLLM/SGLang 直接能接。",
+          "source": "AI Daily Post",
+          "date": "2026-11-28",
+          "url": "https://aidailypost.com/news/tencents-dfly2-reuses-kv-cache-faster",
+          "details": [
+            { "k": "是什么", "v": "腾讯混元 AI Infra 团队开源 DFly2：一个 0.85B 参数、5 层的投机解码（speculative decoding）模型，关键设计是复用目标模型稀疏的 KV cache，而不是自己再维护一份。在 64K 上下文下，DeepSeek-V4.1-Flash 在 SWE-bench 提示上的服务吞吐最多提升 81%，端到端加速 2.97 倍（GLM-5.3-Flash 为 2.36 倍），混元 Hy4 的 agent 任务最大提速 4.2 倍。已在 tencent/Hy4-flash 仓库放出，兼容 vLLM 与 SGLang。" },
+            { "k": "为什么重要", "v": "「投机解码」是当前最成熟的免费加速手段：不换模型、不改精度，只加一个小草稿模型就能快 2-3 倍。对你意味着同等预算下能多跑一倍多的任务。" },
+            { "k": "怎么用 / 我该做什么", "v": "如果你自己部署开源模型（vLLM/SGLang），直接把 DFly2 挂上去试；用云 API 的话，关注服务商是否上了类似加速——这是它降价的空间来源。" },
+            { "k": "我的判断", "v": "推理优化带来的降价，比模型降价更可持续。会部署的人，成本能压到 API 价格的三分之一。" }
+          ]
+        },
+        {
+          "tag": "新模型",
+          "title": "俄罗斯 Sber 开源 GigaChat 4：708B MoE，MIT 协议，100 万上下文",
+          "summary": "旗舰权重是 MIT 可商用，但小模型是「个人非商用」，且美国用户要查制裁合规。",
+          "source": "dev.to",
+          "date": "2026-11-26",
+          "url": "https://dev.to/paullovelace/gigachat-4-is-here-a-708b-open-weight-model-under-mit-but-read-the-fine-print-4dn0",
+          "details": [
+            { "k": "是什么", "v": "俄罗斯 Sber 在 11 月 26 日的 AI Journey 大会上发布 GigaChat 4。旗舰 GigaChat4-708B-A41B 采用完整 MIT 许可（允许商用），上下文 1,048,576 token；较小的 37B-A4B 版则是「个人非商用」许可。官方称 SWE-bench Verified 得 80.89，但 DeepSWE 只有 35.4%，落后 DeepSeek V4.1 Flash 的 74.34%。美国用户下载前需确认制裁合规。" },
+            { "k": "为什么重要", "v": "这是「开源阵营扩大」的又一例：连受制裁地区的厂商都在用 MIT 协议放出前沿权重。但许可证细节很关键——MIT 只覆盖旗舰版，小模型不能商用，这种「混合许可」会越来越常见。" },
+            { "k": "怎么用 / 我该做什么", "v": "如果你要用开源模型做项目，养成先读许可证的习惯：看「商用是否允许」「是否要求署名」「有没有地区限制」。别默认「开源=随便用」。" },
+            { "k": "我的判断", "v": "模型许可证正在变成一个新的法律地雷区。读条款的时间，迟早会省下来。" }
+          ]
+        },
+        {
+          "tag": "隐私",
+          "title": "OpenAI 试点 Private Inference：连运营机器的人都看不到你的 prompt",
+          "summary": "硬件机密计算 + 代码可验证，prompt 在 enclave 里解密处理。",
+          "source": "Sulat（引 OpenAI 公告）",
+          "date": "2026-11-26",
+          "url": "https://news.sulat.com/2026/11/26/openai-private-inference/",
+          "details": [
+            { "k": "是什么", "v": "Sam Altman 于 11 月 25 日宣布 OpenAI 正在小范围 alpha 测试 Private Inference：通过 API 发送的 prompt 在传输中加密，经实时安全检查后，在硬件保护的 enclave 内处理，「即使机器运营者也看不到明文」；客户可在发送数据前验证运行中的代码。该功能与 Zero Data Retention、Private Safety Processing（标记记录加密存于客户可控存储、30 天过期）配套，属于 9 月 DevDay 公布的 Private Intelligence 框架。" },
+            { "k": "为什么重要", "v": "这是「隐私从承诺变成技术保证」的一步：以前你是相信厂商不作恶，现在是能验证。对企业客户这是硬需求，对个人则意味着可以用 AI 处理更敏感的材料。" },
+            { "k": "怎么用 / 我该做什么", "v": "短期你用不上 alpha，但可以据此判断趋势：一年内「可验证隐私」会变成 API 的标配卖点。选服务商时，把这条列进比较表。" },
+            { "k": "我的判断", "v": "隐私竞争的分水岭是「可验证性」。一旦有一家能证明，其他家就很难再用承诺应付。" }
+          ]
+        },
+        {
+          "tag": "安全",
+          "title": "瑞士确认 5 起 AI agent 攻击关键基础设施，4 起成功",
+          "summary": "电力、水务、电信成了目标，攻击工具公开可得，数量两个月翻倍。",
+          "source": "Global Banking & Finance Review（引瑞士 BACS）",
+          "date": "2026-11-27",
+          "url": "https://www.globalbankingandfinance.com/ai-agents-used-five-cyber-attacks-switzerland-government/",
+          "details": [
+            { "k": "是什么", "v": "瑞士联邦网络安全办公室（BACS）表示，近期有五起针对瑞士企业与关键基础设施运营商的网络攻击使用了 AI agent，其中四起成功入侵。三名受害者是电力、水务或电信供应商（未披露名称），也未归因。BACS 警告：可公开获取的 AI 攻击工具（如 ARTEX、CyberStrikeAI）自 2026 年 10 月以来数量几乎翻倍，建议企业收紧暴露面、补丁与最小权限。" },
+            { "k": "为什么重要", "v": "「AI 攻击」从演示走进真实事件统计：agent 让攻击者可以并行扫描、自动利用，速度远超人工应急。对个人最直接的含义是——你家里的路由器、NAS、摄像头都算关键基础设施的薄弱环节。" },
+            { "k": "怎么用 / 我该做什么", "v": "今天花 10 分钟：①把家里设备的默认密码全改掉；②关掉路由器上不必要的端口转发；③给 NAS/摄像头升级到最新固件。这三件能挡掉大部分自动化攻击。" },
+            { "k": "我的判断", "v": "「AI 让攻击变便宜」这件事已经在发生。防守的基本功（补丁、最小权限、不暴露）反而更值钱了。" }
+          ]
+        },
+        {
+          "tag": "方向",
+          "title": "英国央行：超大规模厂商 AI 相关敞口超 4 万亿美元",
+          "summary": "加上表外租约与担保后，风险规模翻倍；融资结构被描述为「循环且不透明」。",
+          "source": "StockAnalysis（引英国央行金融稳定报告）",
+          "date": "2026-11-27",
+          "url": "https://stockanalysis.com/news/boe-financial-stability-report-ai-november-2026/",
+          "details": [
+            { "k": "是什么", "v": "英国央行《金融稳定报告》估算：把表外租约、采购协议与担保计入后，超大规模云厂商的 AI 相关敞口略超 4 万亿美元。2026 年这类厂商债券发行约 3050 亿美元，约占全球投资级供给的 8%；AI 基础设施借贷比 2025 年近乎翻倍。报告还提到至 2028 年约 7000 亿美元的私人信贷数据中心管道，并把当前融资循环形容为「日益复杂、循环且不透明」。" },
+            { "k": "为什么重要", "v": "这是官方机构第一次给出完整的敞口估算。它说明 AI 基建已经深度金融化——一旦融资端收紧，冲击会通过债市传导到整个行业，而不只是几家科技公司。" },
+            { "k": "怎么用 / 我该做什么", "v": "对你最实际的用法：判断就业与投资环境时，把「利率与信贷」当作 AI 行业的上游变量。别只看模型发布，也看债券市场。" },
+            { "k": "我的判断", "v": "2027 年最可能出问题的地方不是模型能力，而是融资链条。" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B 区 · 自我成长",
+      "items": [
+        {
+          "tag": "职业选择",
+          "title": "Michael Nielsen 下架自己的经典入门书：不愿帮着培养进前沿实验室的人",
+          "summary": "一本影响了一代自学者的书，作者主动撤下——理由是伦理，不是质量。",
+          "source": "Digg（转 Nielsen 公告）",
+          "date": "2026-11-27",
+          "url": "https://digg.com/ai/kdsi67gm",
+          "details": [
+            { "k": "核心观点", "v": "Michael Nielsen 于 11 月 27 日宣布撤下其免费在线书《Neural Networks and Deep Learning》——这本书多年来是自学机器学习者的第一站。他写道：「我不希望帮助（哪怕以很小的方式）培养为这项工作做贡献的人，所以我把书撤了。」他在 2011-2015 年写作时预期 AGI 还要几十年，如今建议读者不要选择去前沿 AI 实验室工作。消息几小时内冲上 Hacker News。" },
+            { "k": "为什么对 18 岁的你重要", "v": "你正要选方向，而这是这个领域里一位受人尊敬的作者在「反向劝退」。不必同意他，但值得认真对待这个立场——它来自了解内情的人，而不是外行的恐慌。" },
+            { "k": "今天就能做的动作", "v": "写下一句你自己的立场：如果 AI 能力快速增长，我希望自己在其中扮演什么角色（加速、监督、还是做别的）。写下来，一年后再看。" },
+            { "k": "我的判断", "v": "不同意也没关系，但你该有自己的答案，而不是默认「先学再说」。" }
+          ]
+        },
+        {
+          "tag": "诚信与制度",
+          "title": "韩国高考满分生躲着媒体：怕被怀疑用 AI 作弊",
+          "summary": "当「满分」不再等于「可信」，整个评价体系的成本会转嫁到每个人身上。",
+          "source": "Korea Times",
+          "date": "2026-11-27",
+          "url": "https://www.koreatimes.co.kr/southkorea/education/20261127/csat-perfect-scorers-shun-spotlight-amid-ai-cheating-suspicions",
+          "details": [
+            { "k": "核心观点", "v": "韩国 2026 学年高考（CSAT）至少有三名学生拿到满分，但他们回避媒体曝光，担心被指控 AI 作弊——此前全国税务师考试最高分得主承认使用 AI 辅助作弊。政府计划把 AI 服务使用日志与通信记录同考生比对，警方正在调查四起涉及智能眼镜与微型摄像头的案件。正式成绩 12 月 11 日公布。" },
+            { "k": "为什么对 18 岁的你重要", "v": "这条说的是 AI 带来的「信任税」：当技术让作弊变容易，清白的人也要付出证明成本。你未来参加的每一场考试、每一次作业，都可能面对这套审查逻辑。" },
+            { "k": "今天就能做的动作", "v": "从现在开始保留你的「过程证据」：草稿、修改记录、检索来源。不是为了应付审查，而是为了在需要时能自证。" },
+            { "k": "我的判断", "v": "个人信用会越来越依赖「可追溯的过程」。这既是负担，也是机会——有记录的人更容易被信任。" }
+          ]
+        },
+        {
+          "tag": "条款与权益",
+          "title": "Meta 在英国撤掉 AI 助手的 250 美元责任上限",
+          "summary": "同一款产品，美国条款封顶 250 美元，英国监管逼它按真实损失赔。",
+          "source": "Politico",
+          "date": "2026-11-27",
+          "url": "https://www.politico.eu/article/metas-uk-rollout-for-muse-ai-agent-exposes-it-to-more-liability/",
+          "details": [
+            { "k": "核心观点", "v": "在英国竞争与市场管理局（CMA）数周交涉后，Meta 修改了 Muse AI 助手的英国服务条款，删除了美国版中「总责任上限 250 美元」的条款（除非重大过失、故意不当行为或欺诈）。这意味着 Meta 需对 AI agent 造成的任何损失负责，除非能证明自己「以合理的技能与谨慎行事」。英国消费者法本来就隐含这一标准。CMA 在 11 月 24 日声明称会「毫不犹豫地采取行动保护英国消费者」。" },
+            { "k": "为什么对 18 岁的你重要", "v": "你未来会签很多「同意条款」，而 AI 代理会让「谁为损失负责」变成真问题。同款产品在不同国家的条款差异，正是你判断「这家公司到底愿意担多少责任」的窗口。" },
+            { "k": "今天就能做的动作", "v": "打开你常用的一个 AI 产品的用户协议，搜索「责任 / liability」段落，看它把上限设在多少。看完你会更清楚自己在承担什么。" },
+            { "k": "我的判断", "v": "监管是消费者唯一能借的力。条款差异不是文字游戏，是真金白银的风险分配。" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+;
+const GENERATED = { "time": "22:51:56", "at": "2026-11-28 22:51" };
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+$('#date').textContent = DATA.date || '';
+
+// 补发标记：不在 12:25~12:45 之间生成的，标出实际生成时间
+if (GENERATED && GENERATED.time) {
+  const hh = parseInt(GENERATED.time.slice(0, 2), 10);
+  const mm = parseInt(GENERATED.time.slice(3, 5), 10);
+  const onTime = (hh === 12 && mm >= 25 && mm <= 45);
+  if (!onTime) {
+    var el = $('#late');
+    el.style.display = '';
+    el.textContent = '补发 ' + GENERATED.time;
+  }
+}
+
+$('#action').textContent = DATA.action ? '👉 ' + DATA.action : '';
+
+const cleanName = (n) => n.replace(/^[A-Za-z]\s*区\s*·\s*/, '');
+const tabs = $('#tabs');
+const pane = $('#pane');
+
+function renderSection(i) {
+  const sec = DATA.sections[i];
+  pane.innerHTML = (sec.items || []).map((it) => `
+    <div class="card">
+      ${it.tag ? `<span class="chip">${esc(it.tag)}</span>` : ''}
+      <span class="t">${esc(it.title)}</span>
+      ${it.summary ? `<div class="sum">${esc(it.summary)}</div>` : ''}
+      <div class="meta">
+        ${esc(it.source)} · ${esc(it.date)}
+        ${it.url ? ` <a href="${esc(it.url)}" target="_blank" rel="noreferrer">原文 ↗</a>` : ''}
+      </div>
+      <details>
+        <summary>结构化整理</summary>
+        ${(it.details || []).map((d) => `
+          <div class="k">${esc(d.k)}</div>
+          <div class="v">${esc(d.v)}</div>`).join('')}
+        ${it.url ? `<div class="k"><a href="${esc(it.url)}" target="_blank" rel="noreferrer">打开原文阅读 →</a></div>` : ''}
+      </details>
+    </div>`).join('');
+  [...tabs.children].forEach((el, j) => el.classList.toggle('active', i === j));
+  pane.scrollTop = 0;
+}
+
+(DATA.sections || []).forEach((sec, i) => {
+  const el = document.createElement('div');
+  el.className = 'tab';
+  el.textContent = cleanName(sec.name);
+  el.onclick = () => renderSection(i);
+  tabs.appendChild(el);
+});
+if (DATA.sections && DATA.sections.length) renderSection(0);
+
+function shut() {
+  window.open('', '_self');
+  window.close();
+  setTimeout(shut, 200);
+}
+$('#close').onclick = shut;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') shut();
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const cur = [...tabs.children].findIndex(x => x.classList.contains('active'));
+    const next = e.key === 'ArrowRight' ? cur + 1 : cur - 1;
+    if (next >= 0 && next < tabs.children.length) renderSection(next);
+  }
+});
+</script>
+</body>
+</html>
