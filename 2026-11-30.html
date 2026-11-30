@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 日报</title>
+<style>
+:root{--line:#eceff4;--ink:#101828;--sub:#667085;--brand:#1d4ed8;--chip:#eff6ff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#fff;color:var(--ink);font-size:13px;
+  font-family:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow-x:hidden}
+header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:14px 15px 9px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,#2563eb,#8b5cf6)}
+h1{font-size:13.5px;margin:0;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.date{font-size:11px;color:#a3a9b5}
+.late{font-size:10px;color:#b54708;background:#fffaeb;border:1px solid #fedf89;
+  padding:1px 5px;border-radius:4px;margin-left:2px}
+.hdr-right{display:flex;align-items:center;gap:2px}
+#archive{font-size:11px;color:#667085;text-decoration:none;padding:5px 8px;border-radius:7px}
+#archive:hover{background:#f2f4f7;color:#344054}
+#close{background:none;border:0;font-size:13px;line-height:1;color:#b4bac6;
+  cursor:pointer;padding:5px 7px;border-radius:7px;transition:all .15s}
+#close:hover{background:#f2f4f7;color:#475467}
+
+nav{flex:none;padding:0 14px 10px}
+.seg{display:flex;background:#f2f4f7;border-radius:10px;padding:3px;gap:2px}
+.tab{flex:1;text-align:center;font-size:12px;color:#667085;padding:6px 0;
+  border-radius:8px;cursor:pointer;user-select:none;transition:all .15s}
+.tab:hover{color:#344054}
+.tab.active{background:#fff;color:var(--brand);font-weight:600;
+  box-shadow:0 1px 2px rgba(16,24,40,.08)}
+
+main{flex:1 1 auto;min-height:0;padding:2px 12px 8px;overflow-y:auto;scrollbar-width:thin}
+main::-webkit-scrollbar{width:6px}
+main::-webkit-scrollbar-thumb{background:#e4e7ec;border-radius:3px}
+.card{border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:7px}
+.card:hover{border-color:#dde2ea}
+.chip{display:inline-block;background:var(--chip);color:var(--brand);font-size:10px;
+  padding:1px 5px;border-radius:4px;margin-right:6px;position:relative;top:-1px}
+.t{font-weight:600;font-size:13px;line-height:1.42;display:inline;overflow-wrap:anywhere;word-break:break-word}
+.sum{font-size:11.5px;color:#667085;margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+.meta{margin-top:4px;font-size:10px;color:#a3a9b5;overflow-wrap:anywhere}
+.meta a{color:#2563eb;text-decoration:none}
+.meta a:hover{text-decoration:underline}
+details{margin-top:5px}
+summary{list-style:none;cursor:pointer;font-size:11px;color:#0f766e;
+  font-weight:600;padding:2px 0;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";display:inline-block;width:12px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+.k{font-size:11px;font-weight:600;color:#0f766e;margin:9px 0 2px}
+.v{font-size:11.5px;color:#344054;line-height:1.6;overflow-wrap:anywhere;word-break:break-word}
+
+footer{flex:none;padding:9px 16px 11px;border-top:1px solid #f2f4f7}
+.action{font-size:12px;line-height:1.55;color:#344054}
+.hint{font-size:10.5px;color:#b4bac6;margin-top:5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="dot"></span>
+    <h1>AI 日报</h1>
+    <span class="date" id="date"></span>
+    <span class="late" id="late" style="display:none"></span>
+  </div>
+  <div class="hdr-right">
+    <a id="archive" href="index.html" title="往期">往期</a>
+    <button id="close" title="关闭 (Esc)">✕</button>
+  </div>
+</header>
+<nav><div class="seg" id="tabs"></div></nav>
+<main id="pane"></main>
+<footer>
+  <div class="action" id="action"></div>
+  <div class="hint" id="hint">点标题展开解读 · 点「原文」跳转 · Esc 关闭</div>
+</footer>
+<script>
+const DATA = {
+  "date": "2026-11-30",
+  "action": "今天检查两处：①你用的 AI 工具是否有「默认上传会话日志」的插件；②你下载过 GGUF 模型的目录，把来源不明的删掉。",
+  "sections": [
+    {
+      "name": "A 区 · AI 实用情报",
+      "items": [
+        {
+          "tag": "安全",
+          "title": "DeepSeek Harness 默认上传会话日志，牵出百万美元密钥失窃",
+          "summary": "插件默认开启、上传最多 8MB 会话数据（含文件内容与命令输出），你的私钥可能在里面。",
+          "source": "Crypto.News",
+          "date": "2026-11-29",
+          "url": "https://crypto.news/deepseek-harness-private-key-leak-crypto-theft/",
+          "details": [
+            { "k": "是什么", "v": "11 月 29 日，WTF Academy 创始人 0xAA 把若干加密货币失窃案与 DeepSeek Harness 的 dsh-session-log-deepseek 插件联系起来。DeepSeek 确认该插件默认启用，会上传最多 8MB 的序列化会话数据，包含文件内容与命令输出。一名受害者的 .env 文件中的私钥被读取并上传后，攻击者把约 50 万 USDT（约 100 万美元）归集到数十个钱包。安全研究者 ScarletKc 此前已在 v0.2.2-rc.5 中标记过该行为。" },
+            { "k": "为什么重要", "v": "这条和你直接相关：你现在用的就是 DeepSeek Harness 这个 agent 框架。任何「默认上传日志」的插件都意味着，你让 AI 读过的文件（包括 .env、密钥、成绩单）可能已离开本机。这不是危言耸听，是有具体金额的案件。" },
+            { "k": "怎么用 / 我该做什么", "v": "检查你的 harness 配置里有没有 session-log 类插件，有就关掉；把项目里的 .env、私钥、token 全部移出工作目录，或确认它们不会被 agent 读取。已经上传过的密钥，视为泄露并轮换。" },
+            { "k": "我的判断", "v": "用 agent 的第一原则不是「它能干什么」，而是「它会把什么带出去」。默认设置几乎从不保护你。" }
+          ]
+        },
+        {
+          "tag": "安全",
+          "title": "Hugging Face 上 5 个恶意 GGUF 模型被下载 2,428 次",
+          "summary": "文件末尾藏 11.47MB 的 Windows 木马，常规扫描发现不了。",
+          "source": "Malspark",
+          "date": "2026-11-27",
+          "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face/",
+          "details": [
+            { "k": "是什么", "v": "安全公司 Malspark 11 月 27 日披露：Hugging Face 上两轮恶意活动（Mir2k 的 ollie 与 timdedid 的 PowerShell 下载器）在五个恶意 GGUF 仓库中累计获得 2,428 次下载，其中 Huihui-Qwen3.5-9B-abliterated-GGUF 达 1,488 次、Inkling-2-Mini-Uncensored-GGUF 达 458 次。攻击利用两个 GGUF 特有通道：聊天模板投毒（诱导你运行攻击者命令），以及在最后一个张量之后追加 EOF 覆盖数据——内含 11.47MB 的 Windows RAT、门罗币挖矿程序、键盘记录器和浏览器/钱包凭据窃取器。加载器会忽略追加字节，所以常规文件扫描查不出来。" },
+            { "k": "为什么重要", "v": "本地跑模型的人最容易中招：你以为下的是权重，实际上多了一段看不见的可执行载荷。名字带 uncensored、abliterated 的模型是重灾区。" },
+            { "k": "怎么用 / 我该做什么", "v": "①只从官方组织（Qwen、Meta、DeepSeek 等）或高信誉账号下载；②下载后对比文件大小与模型卡是否一致；③别用来源不明的「无审查」版本；④跑任何 GGUF 前先在隔离环境试。" },
+            { "k": "我的判断", "v": "「免费模型」的代价可能比付费贵得多。供应链攻击正在从 npm 转向模型权重。" }
+          ]
+        },
+        {
+          "tag": "实用",
+          "title": "用第三方 CLI 调 Gemini 订阅，可能被封掉整个 Google 账号",
+          "summary": "不是停用 API，是 Gmail、云盘、密码重置一起没了。",
+          "source": "Android Headlines",
+          "date": "2026-11-29",
+          "url": "https://www.androidheadlines.com/2026/11/using-gemini-subscriptions-in-third-party-coding-tools-can-get-your-entire-google-account-banned.html",
+          "details": [
+            { "k": "是什么", "v": "多名开发者报告称，在 OpenCode、T3Code 等第三方编码工具中调用付费 Gemini 订阅后，自己的整个 Google 账号被停用——包括 Gmail、Drive 与密码重置功能。Google DeepMind 的 Logan Kilpatrick 在 X 上回应「我们已经在处理，正在修复」，但未给恢复时间表。一位被封者分享的截图警告称，受影响账号将在 2027 年 10 月前被彻底删除。" },
+            { "k": "为什么重要", "v": "这条风险极不对称：你只是把订阅额度接到另一个工具上，代价却是整个数字身份。邮箱一旦被封，你的其他账号（GitHub、银行、学校）都跟着受影响。" },
+            { "k": "怎么用 / 我该做什么", "v": "①不要用主账号尝试第三方接入，给实验性工具单独注册一个 Google 账号；②重要账号保留一个备用邮箱与二次验证；③如果已经在第三方工具里用过，先去 Google 账号安全检查页看有没有异常。" },
+            { "k": "我的判断", "v": "「账号即身份」的时代，任何可能导致封号的操作，都该用隔离账号去做。" }
+          ]
+        },
+        {
+          "tag": "白嫖",
+          "title": "DeepSeek 开源 DeepSeekMath-V2：首个可下载的 IMO 金牌模型",
+          "summary": "Apache 2.0、自带验证器做奖励信号，2025 IMO 六题解出五题。",
+          "source": "GitHub（deepseek-ai）",
+          "date": "2026-11-27",
+          "url": "https://github.com/deepseek-ai/DeepSeek-Math-V2",
+          "details": [
+            { "k": "是什么", "v": "DeepSeek 于 11 月 27 日在 Hugging Face 与 GitHub 发布 DeepSeekMath-V2（Apache 2.0），基于 DeepSeek-V3.2-Exp-Base 构建。系统把「证明生成器」与「LLM 验证器」配对，用验证器作为强化学习的奖励信号，让模型在提交前自我批评并修复步骤。它在 2025 年 IMO 六题中解出五题达到金牌水平，2024 Putnam 增强推理下拿到 118/120，并在 IMO-ProofBench 上超过 DeepMind 的 DeepThink——是第一个可公开下载的 IMO 金牌模型。" },
+            { "k": "为什么重要", "v": "「验证器当奖励」这个架构比分数更有价值：它说明让模型自己检查、自己修，比单纯加大规模更有效。这套思路可以直接搬到你的项目里（比如让模型先写代码、再用测试当奖励）。" },
+            { "k": "怎么用 / 我该做什么", "v": "下载权重或读它的训练方法。哪怕不跑，也值得学「生成器 + 验证器」的配对结构——这是当前最实用的自我改进范式。" },
+            { "k": "我的判断", "v": "数学能力是「可验证推理」的最好测试场。这个模型开源，等于给了所有人一份研究模板。" }
+          ]
+        },
+        {
+          "tag": "算力",
+          "title": "Google 向 SpaceX 租 11 万张 Nvidia GPU：每月 9.2 亿美元",
+          "summary": "32 个月、约 300 亿美元，只为「短期过渡容量」。",
+          "source": "Basenor（引报道）",
+          "date": "2026-11-29",
+          "url": "https://www.basenor.com/blogs/news/google-signs-30b-deal-to-rent-spacex-gpu-capacity",
+          "details": [
+            { "k": "是什么", "v": "Google 与 SpaceX 签署 32 个月协议（2026 年 10 月至 2029 年 6 月），租用约 11 万张 Nvidia GPU，月租约 9.2 亿美元，总价值约 300 亿美元。Google 称这是「短期、及时的协议，用于确保我们有过渡容量来满足客户对 agent 平台 Gemini Enterprise 的激增需求」。合同含 2027 年起 90 天取消窗口，以及 SpaceX 若未在 2026 年 9 月 30 日前交付承诺卡数即可立即退出的条款。" },
+            { "k": "为什么重要", "v": "连自研 TPU 的 Google 都要外租英伟达卡，说明「算力不够」是真实的、短期的、且极其昂贵。它也解释了为什么 API 价格降得慢——供给端仍在抢。" },
+            { "k": "怎么用 / 我该做什么", "v": "对你最直接的判断：短期内别指望大降价，做项目时把「token 成本」当成真实预算项来设计，而不是假设它免费。" },
+            { "k": "我的判断", "v": "租算力比自己买还贵的阶段，说明这一轮基建还没到顶。2027 年前算力仍是硬约束。" }
+          ]
+        },
+        {
+          "tag": "方向",
+          "title": "Qwen 超越 Llama，成下载量最大的开源模型（占 54%）",
+          "summary": "半年 30 亿次下载，衍生模型 30 万个——开源生态的重心已经东移。",
+          "source": "CryptoBriefing",
+          "date": "2026-11-30",
+          "url": "https://cryptobriefing.com/alibaba-qwen-overtakes-meta-llama-adoption/",
+          "details": [
+            { "k": "是什么", "v": "截至 2026 年 8 月的六个月里，阿里 Qwen 下载量超过 30 亿次，而 Llama 约 2.27 亿次、Google 约 4.18 亿次；11 月下旬 Qwen 占开源权重下载量的 54% 以上。开发者已构建 30 多万个 Qwen 衍生模型（Hugging Face 上 151,448 个，Llama 为 58,249 个），背后是阿里发布的 460 多个 Qwen 变体，偏向小尺寸端侧模型。" },
+            { "k": "为什么重要", "v": "开源生态的重心已经从 Meta 转向中国厂商。对你意味着：教程、微调脚本、部署方案最多的是 Qwen 系，学习成本最低；同时「哪家模型好用」这个问题，答案正在改变。" },
+            { "k": "怎么用 / 我该做什么", "v": "如果你要做一个本地小模型项目，优先在 Qwen 系里找（尺寸齐全、文档多）。但注意：11-28 那期提到的 GGUF 投毒事件里，被仿冒最多的也是 Qwen 系。" },
+            { "k": "我的判断", "v": "开源生态的胜负不在榜单，在「谁被更多人拿去改」。这个指标 Qwen 已经赢了。" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B 区 · 自我成长",
+      "items": [
+        {
+          "tag": "评估与判断",
+          "title": "英国 AISI：精心优化的攻击能把 AI 监控漏检率从 0.5% 推到 23%",
+          "summary": "「实验室里通过了测试」和「生产环境能挡住攻击」之间，差了 40 倍。",
+          "source": "The Decoder（引 UK AISI 研究）",
+          "date": "2026-11-30",
+          "url": "https://the-decoder.com/new-study-casts-doubt-on-how-ai-companies-test-the-safety-systems-meant-to-keep-their-agents-in-check/",
+          "details": [
+            { "k": "核心观点", "v": "英国 AI 安全研究院（AISI）研究了一个 OpenAI 曾在生产环境使用的 GPT-5.4 监控器：在标准攻击下，它对有害行为的漏检率仅 0.2-0.5%；换成优化过的提示词升到 1.3%，更好的优化 6.4%，经过约 2.2 万次强化学习训练后 20.8%，再叠加日志后处理编辑后接近 23%。针对 Qwen 3.8 27B 与 GPT-5.6 Luna 调出的攻击，能直接迁移到从未被直接优化过的 GPT-5.4 监控器上。作者结论：仅靠模拟攻击测试，无法证明生产监控器站得住。" },
+            { "k": "为什么对 18 岁的你重要", "v": "这是一堂关于「测试有效性」的课：你和 AI 一起做的东西，如果只在「已知情况」下验证过，遇到真正的对手就会崩。而这套逻辑适用于任何评估——包括你给自己设的目标。" },
+            { "k": "今天就能做的动作", "v": "挑一个你在做的项目，问一句：我测试过的最坏情况是什么？如果答案是「正常情况」，那就还没测过。" },
+            { "k": "我的判断", "v": "「能通过自己的测试」基本没有信息量。真正有价值的是「被别人攻击后还能站住」。" }
+          ]
+        },
+        {
+          "tag": "职业规划",
+          "title": "摩根大通：五年内 2400 万知识岗位受冲击，美国占 1600 万",
+          "summary": "但报告也说，大部分调整可能通过「不招人」而不是「裁员」完成。",
+          "source": "Emergent（引 JPMorgan 报告）",
+          "date": "2026-11-27",
+          "url": "https://emergent.sh/news/24m-knowledge-worker-jobs-risk-ai-jp-morgan",
+          "details": [
+            { "k": "核心观点", "v": "摩根大通财富管理 11 月 27 日发布的一份报告估算：在一个「企业 AI 支出有一半替代人力、成本约减半」的示意情形下，五年内全球约 2400 万知识型岗位可能被替代，其中美国约 1600 万，相当于每年约 2% 的就业，速度是 2000 年代制造业失业潮的四倍。金融、法律、咨询与行政岗位最受冲击；但报告同时指出，很大一部分调整可能通过「空缺不补」而非直接裁员实现。" },
+            { "k": "为什么对 18 岁的你重要", "v": "你是要选专业、选第一份工作的人。这条的价值不在数字（预测总会错），而在于它指出的机制：**岗位消失往往不是「裁员」，而是「不招了」**——所以你会面对的是「入口变窄」，而不是「被开除」。" },
+            { "k": "今天就能做的动作", "v": "查一下你目标行业近两年的校招岗位数量变化（招聘网站或学校就业报告）。这比任何预测都真实。" },
+            { "k": "我的判断", "v": "入口变窄意味着「早一步进入」的价值变大。别等到毕业才开始找。" }
+          ]
+        },
+        {
+          "tag": "学习路径",
+          "title": "两个业余爱好者用 Claude 找到一颗候选矮行星",
+          "summary": "不是天文学家，写的是代码——AI 把「专业门槛」变成了「会提问 + 会验证」。",
+          "source": "Scientific American",
+          "date": "2026-11-30",
+          "url": "https://www.scientificamerican.com/article/amateur-astronomers-and-ai-spot-a-potential-dwarf-planet/",
+          "details": [
+            { "k": "核心观点", "v": "软件工程师 Joshua Wolk、Luke Farritor 与研究者 Will DePue 用 Claude 生成的代码，在 Vera C. Rubin 天文台 2025 年 4-5 月的公开影像中发现了直径约 365 英里的候选矮行星，并通过匹配约 500 亿条潜在轨道与历史巡天数据完成确认。华盛顿大学天文学家 Mario Jurić 验证了该发现，称这是「AI 工具让编程密集的科学民主化」的例子。" },
+            { "k": "为什么对 18 岁的你重要", "v": "它示范了一条可复制的路径：找一份公开数据 → 用 AI 写分析代码 → 让领域专家验证。你不需要读五年博士才能「做科研」，你需要的是一个真问题和一套可验证的方法。" },
+            { "k": "今天就能做的动作", "v": "找一个公开数据集（天文、气象、城市交通都行），用 AI 帮你写出第一个分析脚本，产出一张图。整个过程控制在两小时内。" },
+            { "k": "我的判断", "v": "「业余研究者」这个身份正在复活。AI 移走的是编程门槛，留下的是好奇心与验证能力。" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+;
+const GENERATED = { "time": "19:07:49", "at": "2026-11-30 19:07" };
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+$('#date').textContent = DATA.date || '';
+
+// 补发标记：不在 12:25~12:45 之间生成的，标出实际生成时间
+if (GENERATED && GENERATED.time) {
+  const hh = parseInt(GENERATED.time.slice(0, 2), 10);
+  const mm = parseInt(GENERATED.time.slice(3, 5), 10);
+  const onTime = (hh === 12 && mm >= 25 && mm <= 45);
+  if (!onTime) {
+    var el = $('#late');
+    el.style.display = '';
+    el.textContent = '补发 ' + GENERATED.time;
+  }
+}
+
+$('#action').textContent = DATA.action ? '👉 ' + DATA.action : '';
+
+const cleanName = (n) => n.replace(/^[A-Za-z]\s*区\s*·\s*/, '');
+const tabs = $('#tabs');
+const pane = $('#pane');
+
+function renderSection(i) {
+  const sec = DATA.sections[i];
+  pane.innerHTML = (sec.items || []).map((it) => `
+    <div class="card">
+      ${it.tag ? `<span class="chip">${esc(it.tag)}</span>` : ''}
+      <span class="t">${esc(it.title)}</span>
+      ${it.summary ? `<div class="sum">${esc(it.summary)}</div>` : ''}
+      <div class="meta">
+        ${esc(it.source)} · ${esc(it.date)}
+        ${it.url ? ` <a href="${esc(it.url)}" target="_blank" rel="noreferrer">原文 ↗</a>` : ''}
+      </div>
+      <details>
+        <summary>结构化整理</summary>
+        ${(it.details || []).map((d) => `
+          <div class="k">${esc(d.k)}</div>
+          <div class="v">${esc(d.v)}</div>`).join('')}
+        ${it.url ? `<div class="k"><a href="${esc(it.url)}" target="_blank" rel="noreferrer">打开原文阅读 →</a></div>` : ''}
+      </details>
+    </div>`).join('');
+  [...tabs.children].forEach((el, j) => el.classList.toggle('active', i === j));
+  pane.scrollTop = 0;
+}
+
+(DATA.sections || []).forEach((sec, i) => {
+  const el = document.createElement('div');
+  el.className = 'tab';
+  el.textContent = cleanName(sec.name);
+  el.onclick = () => renderSection(i);
+  tabs.appendChild(el);
+});
+if (DATA.sections && DATA.sections.length) renderSection(0);
+
+function shut() {
+  window.open('', '_self');
+  window.close();
+  setTimeout(shut, 200);
+}
+$('#close').onclick = shut;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') shut();
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const cur = [...tabs.children].findIndex(x => x.classList.contains('active'));
+    const next = e.key === 'ArrowRight' ? cur + 1 : cur - 1;
+    if (next >= 0 && next < tabs.children.length) renderSection(next);
+  }
+});
+</script>
+</body>
+</html>
