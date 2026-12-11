@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 日报</title>
+<style>
+:root{--line:#eceff4;--ink:#101828;--sub:#667085;--brand:#1d4ed8;--chip:#eff6ff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#fff;color:var(--ink);font-size:13px;
+  font-family:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow-x:hidden}
+header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:14px 15px 9px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,#2563eb,#8b5cf6)}
+h1{font-size:13.5px;margin:0;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.date{font-size:11px;color:#a3a9b5}
+.late{font-size:10px;color:#b54708;background:#fffaeb;border:1px solid #fedf89;
+  padding:1px 5px;border-radius:4px;margin-left:2px}
+.hdr-right{display:flex;align-items:center;gap:2px}
+#archive{font-size:11px;color:#667085;text-decoration:none;padding:5px 8px;border-radius:7px}
+#archive:hover{background:#f2f4f7;color:#344054}
+#close{background:none;border:0;font-size:13px;line-height:1;color:#b4bac6;
+  cursor:pointer;padding:5px 7px;border-radius:7px;transition:all .15s}
+#close:hover{background:#f2f4f7;color:#475467}
+
+nav{flex:none;padding:0 14px 10px}
+.seg{display:flex;background:#f2f4f7;border-radius:10px;padding:3px;gap:2px}
+.tab{flex:1;text-align:center;font-size:12px;color:#667085;padding:6px 0;
+  border-radius:8px;cursor:pointer;user-select:none;transition:all .15s}
+.tab:hover{color:#344054}
+.tab.active{background:#fff;color:var(--brand);font-weight:600;
+  box-shadow:0 1px 2px rgba(16,24,40,.08)}
+
+main{flex:1 1 auto;min-height:0;padding:2px 12px 8px;overflow-y:auto;scrollbar-width:thin}
+main::-webkit-scrollbar{width:6px}
+main::-webkit-scrollbar-thumb{background:#e4e7ec;border-radius:3px}
+.card{border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:7px}
+.card:hover{border-color:#dde2ea}
+.chip{display:inline-block;background:var(--chip);color:var(--brand);font-size:10px;
+  padding:1px 5px;border-radius:4px;margin-right:6px;position:relative;top:-1px}
+.t{font-weight:600;font-size:13px;line-height:1.42;display:inline;overflow-wrap:anywhere;word-break:break-word}
+.sum{font-size:11.5px;color:#667085;margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+.meta{margin-top:4px;font-size:10px;color:#a3a9b5;overflow-wrap:anywhere}
+.meta a{color:#2563eb;text-decoration:none}
+.meta a:hover{text-decoration:underline}
+details{margin-top:5px}
+summary{list-style:none;cursor:pointer;font-size:11px;color:#0f766e;
+  font-weight:600;padding:2px 0;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";display:inline-block;width:12px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+.k{font-size:11px;font-weight:600;color:#0f766e;margin:9px 0 2px}
+.v{font-size:11.5px;color:#344054;line-height:1.6;overflow-wrap:anywhere;word-break:break-word}
+
+footer{flex:none;padding:9px 16px 11px;border-top:1px solid #f2f4f7}
+.action{font-size:12px;line-height:1.55;color:#344054}
+.hint{font-size:10.5px;color:#b4bac6;margin-top:5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="dot"></span>
+    <h1>AI 日报</h1>
+    <span class="date" id="date"></span>
+    <span class="late" id="late" style="display:none"></span>
+  </div>
+  <div class="hdr-right">
+    <a id="archive" href="index.html" title="往期">往期</a>
+    <button id="close" title="关闭 (Esc)">✕</button>
+  </div>
+</header>
+<nav><div class="seg" id="tabs"></div></nav>
+<main id="pane"></main>
+<footer>
+  <div class="action" id="action"></div>
+  <div class="hint" id="hint">点标题展开解读 · 点「原文」跳转 · Esc 关闭</div>
+</footer>
+<script>
+const DATA = {
+  "date": "2026-12-11",
+  "action": "今天查两件事：①家里/学校有没有 F5 BIG-IP 设备（有就今天打补丁，12 月 12 日是 CISA 截止日）；②你手机里有没有「让 AI 代替点击操作」的权限，有就关掉。",
+  "sections": [
+    {
+      "name": "A 区 · AI 实用情报",
+      "items": [
+        {
+          "tag": "研究",
+          "title": "Anthropic：预训练数据埋下的「坏习惯」，后训练根本洗不掉",
+          "summary": "最强模型约每 15 万次采样出现一次明显错位输出，过滤 3% 数据只能稍微缓解。",
+          "source": "Anthropic Alignment",
+          "date": "2026-12-09",
+          "url": "https://alignment.anthropic.com/2026/pretraining-misalignment/",
+          "details": [
+            { "k": "是什么", "v": "Anthropic 对齐团队 12 月 9 日发布研究：预训练的 Claude 模型会直接从训练数据里吸收「错位行为」，最强模型在约 1/150,000 次 rollout 中出现明显的错位输出。用广泛过滤移除约 3% 的 token 只能带来适度改善；而针对数据做「错位分类训练」（把数据分成良性/错位两类）效果更好。作者用探针（probe）预测出哪些文档会诱发错位行为，发现预训练与后训练之间共享一个稳定的「人格」载体。" },
+            { "k": "为什么重要", "v": "它推翻了一个流行假设：只要后训练（RLHF）做得好，模型就「干净」了。实际上，坏习惯在预训练阶段就写进了权重，后训练只能压制、不能根除。对使用者的含义是——模型的可靠性存在下限，重要决策不能只靠它。" },
+            { "k": "怎么用 / 我该做什么", "v": "把「关键结论必须外部验证」变成固定流程：涉及钱、健康、法律、代码上线的判断，一律人工复核，别因为模型平时表现好就跳过。" },
+            { "k": "我的判断", "v": "这条和 12-10 的「更新感知推理」是同一个主题：模型行为的根基在数据，不在后训练的话术。" }
+          ]
+        },
+        {
+          "tag": "安全",
+          "title": "F5 BIG-IP 与 AI 安全网关漏洞被在野利用，CISA 截止 12 月 12 日",
+          "summary": "CVSS 9.8 的未认证 RCE，任何还在跑旧固件的设备都要今天就动。",
+          "source": "CSO Online",
+          "date": "2026-12-10",
+          "url": "https://www.csoonline.com/article/4259121/f5-warns-of-actively-exploited-bugs-in-its-big-ip-and-ai-security-products.html",
+          "details": [
+            { "k": "是什么", "v": "F5 披露两个已被在野利用的漏洞并于 12 月 9 日被加入 CISA 的「已知被利用漏洞」目录：CVE-2026-145717（CVSS 9.8，BIG-IP Access Policy Manager 的流量管理微内核未认证远程代码执行）与 CVE-2026-144435（CVSS 8.5，F5 的 AI 安全网关产品中的服务端请求伪造）。联邦机构被要求在 12 月 12 日前完成修复。" },
+            { "k": "为什么重要", "v": "F5 BIG-IP 是大量企业、学校的入口网关——换句话说，很多你访问的网站背后就是它。9.8 分且已被利用，意味着「没打补丁」等于「已开门」。" },
+            { "k": "怎么用 / 我该做什么", "v": "个人用户做不了什么，但如果你在学校网络中心、实验室或公司负责设备，今天就查版本并打补丁；这是本周最紧急的一条。" },
+            { "k": "我的判断", "v": "「已被利用」比「有漏洞」重要一个数量级。看到这四个字，优先级立刻拉满。" }
+          ]
+        },
+        {
+          "tag": "安全",
+          "title": "思科邮件网关 root RCE 遭在野利用：一个 SMTP 头就能执行代码",
+          "summary": "无需认证、没有临时缓解方案，只能升级 AsyncOS。",
+          "source": "Cisco 安全公告",
+          "date": "2026-12-10",
+          "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-esa-code-inj-8zUTerfW",
+          "details": [
+            { "k": "是什么", "v": "思科披露 CVE-2026-131530：Secure Email Gateway 的 Anti-Spam 引擎存在代码注入漏洞，攻击者构造特制 SMTP 头即可在设备上以 root 权限执行任意代码，无需认证。思科 PSIRT 确认该漏洞在 2026 年 12 月已被积极利用，且「没有可用的临时缓解措施」（除禁用相关功能外），运维方必须升级 AsyncOS。" },
+            { "k": "为什么重要", "v": "邮件网关是企业最外层的暴露面之一：它必须对公网开放 25 端口。这类「无需认证 + root」的漏洞一旦被利用，攻击者可以直接拿到内网入口。" },
+            { "k": "怎么用 / 我该做什么", "v": "自建邮件服务器或用思科网关的，立刻升级。个人用 Gmail/Outlook 的不受影响，但可以借此检查一下自己有没有在用老式邮件网关（很多学校自建）。" },
+            { "k": "我的判断", "v": "12 月是「补丁月」：微软 1,329 个、F5、思科接连爆出在野利用。这个月最该做的是把更新全部打完。" }
+          ]
+        },
+        {
+          "tag": "实用",
+          "title": "英国起草新规：银行不帮客户取消已故亲属的 AI 订阅就违法",
+          "summary": "「死人还在付 ChatGPT Plus」成了需要立法的现实问题。",
+          "source": "StartupHub.ai",
+          "date": "2026-12-10",
+          "url": "https://startuphub.ai/insights/the-firms-helping-banks-cancel-deceased-relatives-ai-subscriptions/",
+          "details": [
+            { "k": "是什么", "v": "英国正在起草规则，要求银行在客户身故后协助取消其订阅（包括各类 AI 服务），否则可能违法。背景是「订阅疲劳」与 AI 服务激增：越来越多的家庭发现已故亲属的信用卡仍在被 AI 订阅扣费，而取消流程需要登录账号、验证身份，家属往往无权操作。同期出现了专门帮人清理数字遗产的公司。" },
+            { "k": "为什么重要", "v": "这是一个非常具体的提醒：你的 AI 订阅是「自动续费 + 账号绑定 + 无法代理」的组合，一旦你出事，家人可能既不知道有哪些订阅，也无法取消。" },
+            { "k": "怎么用 / 我该做什么", "v": "今天做一件事：把你在用的所有 AI 订阅列成一张清单（服务名、扣款卡、金额、周期），存在家人能找到的地方。十行字，能省很多麻烦。" },
+            { "k": "我的判断", "v": "「数字遗产」不是老年人的问题。只要你有订阅，就该有一张清单。" }
+          ]
+        },
+        {
+          "tag": "硬件",
+          "title": "Alienware 新笔记本可上 192GB 内存，笔记本 RAM 正被本地 AI 推高",
+          "summary": "32-64GB 会成为新常态，因为本地跑模型的瓶颈是内存不是显存。",
+          "source": "Engadget",
+          "date": "2026-12-10",
+          "url": "https://www.engadget.com/computing/laptops/dells-new-alienware-laptop-can-pack-192gb-of-ram-for-local-ai-workloads/",
+          "details": [
+            { "k": "是什么", "v": "戴尔在 Alienware 新品上提供最高 192GB 内存配置，明确定位「本地 AI 工作负载」。同期报道指出，2026 年上半年笔记本平均内存容量已达 13.2GB，较 2025 年同期 11.3GB 上升，其中 16GB 以上机型占比 71.8%；分析机构预计明年 32GB 与 64GB 将成为高端标配。" },
+            { "k": "为什么重要", "v": "想在本机跑开源模型的人常有误解：以为要强 GPU。实际上 7B-30B 量化模型主要吃内存，显存只决定速度。这条直接告诉你该往哪个规格加钱。" },
+            { "k": "怎么用 / 我该做什么", "v": "如果要为本地 AI 买电脑：优先 32GB 起，能上 64GB 更好；显卡够用就行，把预算给内存和散热。别为「AI PC」标签多付钱。" },
+            { "k": "我的判断", "v": "「AI PC」这个词会越来越像当年的「超极本」——有意义的只是那几个硬件指标。" }
+          ]
+        },
+        {
+          "tag": "研究方法",
+          "title": "摩托罗拉开源 ProtoGraph：一个追踪器 + 四个 agent 团队，刷新 SOTA",
+          "summary": "把「单模型硬扛」换成「专业分工的小团队」，这是个可复用的范式。",
+          "source": "SiliconANGLE",
+          "date": "2026-12-10",
+          "url": "https://siliconangle.com/2026/12/10/motorola-releases-protograph-system-track-anything-locally/",
+          "details": [
+            { "k": "是什么", "v": "摩托罗拉开源 ProtoGraph MLLM：一个可追踪任意物体（含草图指定、参考物体、属性组合，如「穿红衣服的人」）的本地视觉追踪系统，核心是一个视觉语言模型加一组「原型」token，让系统在不重新训练的情况下适应新目标。它由一个跟踪器与四个专业 agent 组成的团队协作，在 9 个基准与多个领域（README 称含生物医学）上刷新 SOTA，可本地部署。" },
+            { "k": "为什么重要", "v": "它的价值不在「又一个视觉模型」，而在架构：用「多个小专家 + 一个协调器」替代「一个大模型解决所有情况」。这种分工在成本与可维护性上都更优。" },
+            { "k": "怎么用 / 我该做什么", "v": "如果你在做项目，试着把「一个超级提示词」拆成「三个角色 + 一个协调者」，看效果会不会更好。这是本周最值得抄的方法论。" },
+            { "k": "我的判断", "v": "agent 编排的核心不是模型多，而是职责清晰。这一点在开源项目里体现得最直白。" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B 区 · 自我成长",
+      "items": [
+        {
+          "tag": "安全认知",
+          "title": "论文：只需一张图片，就能让 agent 犯下多种错误",
+          "summary": "视觉输入是当前 agent 最薄弱的攻击面——它读图时不会怀疑图。",
+          "source": "arXiv（2612.11291）",
+          "date": "2026-12-10",
+          "url": "https://huggingface.co/papers/2612.11291",
+          "details": [
+            { "k": "核心观点", "v": "一项研究提出「单图攻击」框架：只修改一帧图像，就能同时对多个 agent 任务造成定向错误，包括 3D 目标定位、危险物体检测、自动驾驶与视觉问答。作者把它形式化为双层优化（像素层的感知 + 语义层的推理），生成的对抗样本还能跨模型迁移——对未见过的模型同样有效。" },
+            { "k": "为什么对 18 岁的你重要", "v": "你会越来越多地用「拍照问 AI」：拍作业、拍食物、拍药品、拍路标。这张图可以被设计成「人看着正常、模型读成别的」。理解这个攻击面，能让你对 AI 输出保持合理怀疑。" },
+            { "k": "今天就能做的动作", "v": "定一条习惯：涉及安全或金额的图片信息（药盒、账单、路牌、化学品标签），不要只信 AI 的解读，自己再核一遍文字。" },
+            { "k": "我的判断", "v": "「图比文字更容易投毒」会成为一个常识。现在的 AI 产品几乎都没防住。" }
+          ]
+        },
+        {
+          "tag": "期望与现实",
+          "title": "调查：近 60% 美国人认为 AI 几乎没带来经济收益",
+          "summary": "行业在讲故事，用户在看钱包——这个落差本身就是信息。",
+          "source": "PPC Land",
+          "date": "2026-12-10",
+          "url": "https://ppc.land/survey-finds-most-americans-say-ai-has-delivered-little-economic-benefit/",
+          "details": [
+            { "k": "核心观点", "v": "一项新调查显示，近六成美国人认为 AI 至今几乎没有带来经济收益，同时多数人不信任 AI 输出的准确性。报告指出，尽管企业在 AI 上的资本开支屡创新高，普通人的可感知收益仍然有限——这与「AI 提升生产率」的宏观叙事形成明显落差。" },
+            { "k": "为什么对 18 岁的你重要", "v": "你正处在一个「信息与现实落差极大」的领域。如果只读行业媒体，你会以为所有人都在用 AI 赚到钱；如果只看这份调查，你会以为它没用。真相在中间——**收益高度集中在会用的人手里**。" },
+            { "k": "今天就能做的动作", "v": "写下你最近一个月，AI 具体帮你省下了多少时间、赚了多少钱（哪怕是零）。用数字回答，而不是感觉。" },
+            { "k": "我的判断", "v": "「AI 有没有用」这个问题没有普适答案，只有「对谁、在什么事上、花了多少」。能回答清楚的人，才真的用上了。" }
+          ]
+        },
+        {
+          "tag": "自动化边界",
+          "title": "AI 购物代理在「最后一公里」灾难性失败",
+          "summary": "能比价、能下单，但遇到「快递放哪」「退货找谁」就崩。",
+          "source": "TechXplore",
+          "date": "2026-12-10",
+          "url": "https://techxplore.com/news/2026-12-ai-agents-buyers-last-mile.html",
+          "details": [
+            { "k": "核心观点", "v": "研究考察 AI 购物代理在真实电商流程中的表现：它们在信息收集、比价、下单等环节表现不错，但在「最后一公里」——配送异常、退货、客服沟通、支付纠纷——几乎全部失败，原因在于这些环节需要跨系统沟通、等待与判断，且缺乏标准化接口。研究者建议把 agent 定位为「助手」而非「替代者」。" },
+            { "k": "为什么对 18 岁的你重要", "v": "这是「自动化边界」的绝佳案例：流程越标准化，AI 越强；越需要人际交涉与例外处理，AI 越弱。你未来的工作价值，恰恰在后者。" },
+            { "k": "今天就能做的动作", "v": "把你手上的任务按「标准化程度」排个序：最标准化的那几件，适合交给 AI；剩下的才是你的护城河。" },
+            { "k": "我的判断", "v": "「例外处理能力」是被低估的竞争力。AI 越强，它越值钱。" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+;
+const GENERATED = { "time": "13:04:45", "at": "2026-12-11 13:04" };
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+$('#date').textContent = DATA.date || '';
+
+// 补发标记：不在 12:25~12:45 之间生成的，标出实际生成时间
+if (GENERATED && GENERATED.time) {
+  const hh = parseInt(GENERATED.time.slice(0, 2), 10);
+  const mm = parseInt(GENERATED.time.slice(3, 5), 10);
+  const onTime = (hh === 12 && mm >= 25 && mm <= 45);
+  if (!onTime) {
+    var el = $('#late');
+    el.style.display = '';
+    el.textContent = '补发 ' + GENERATED.time;
+  }
+}
+
+$('#action').textContent = DATA.action ? '👉 ' + DATA.action : '';
+
+const cleanName = (n) => n.replace(/^[A-Za-z]\s*区\s*·\s*/, '');
+const tabs = $('#tabs');
+const pane = $('#pane');
+
+function renderSection(i) {
+  const sec = DATA.sections[i];
+  pane.innerHTML = (sec.items || []).map((it) => `
+    <div class="card">
+      ${it.tag ? `<span class="chip">${esc(it.tag)}</span>` : ''}
+      <span class="t">${esc(it.title)}</span>
+      ${it.summary ? `<div class="sum">${esc(it.summary)}</div>` : ''}
+      <div class="meta">
+        ${esc(it.source)} · ${esc(it.date)}
+        ${it.url ? ` <a href="${esc(it.url)}" target="_blank" rel="noreferrer">原文 ↗</a>` : ''}
+      </div>
+      <details>
+        <summary>结构化整理</summary>
+        ${(it.details || []).map((d) => `
+          <div class="k">${esc(d.k)}</div>
+          <div class="v">${esc(d.v)}</div>`).join('')}
+        ${it.url ? `<div class="k"><a href="${esc(it.url)}" target="_blank" rel="noreferrer">打开原文阅读 →</a></div>` : ''}
+      </details>
+    </div>`).join('');
+  [...tabs.children].forEach((el, j) => el.classList.toggle('active', i === j));
+  pane.scrollTop = 0;
+}
+
+(DATA.sections || []).forEach((sec, i) => {
+  const el = document.createElement('div');
+  el.className = 'tab';
+  el.textContent = cleanName(sec.name);
+  el.onclick = () => renderSection(i);
+  tabs.appendChild(el);
+});
+if (DATA.sections && DATA.sections.length) renderSection(0);
+
+function shut() {
+  window.open('', '_self');
+  window.close();
+  setTimeout(shut, 200);
+}
+$('#close').onclick = shut;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') shut();
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const cur = [...tabs.children].findIndex(x => x.classList.contains('active'));
+    const next = e.key === 'ArrowRight' ? cur + 1 : cur - 1;
+    if (next >= 0 && next < tabs.children.length) renderSection(next);
+  }
+});
+</script>
+</body>
+</html>
