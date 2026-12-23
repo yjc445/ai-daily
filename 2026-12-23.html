@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 日报</title>
+<style>
+:root{--line:#eceff4;--ink:#101828;--sub:#667085;--brand:#1d4ed8;--chip:#eff6ff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#fff;color:var(--ink);font-size:13px;
+  font-family:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow-x:hidden}
+header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:14px 15px 9px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,#2563eb,#8b5cf6)}
+h1{font-size:13.5px;margin:0;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.date{font-size:11px;color:#a3a9b5}
+.late{font-size:10px;color:#b54708;background:#fffaeb;border:1px solid #fedf89;
+  padding:1px 5px;border-radius:4px;margin-left:2px}
+.hdr-right{display:flex;align-items:center;gap:2px}
+#archive{font-size:11px;color:#667085;text-decoration:none;padding:5px 8px;border-radius:7px}
+#archive:hover{background:#f2f4f7;color:#344054}
+#close{background:none;border:0;font-size:13px;line-height:1;color:#b4bac6;
+  cursor:pointer;padding:5px 7px;border-radius:7px;transition:all .15s}
+#close:hover{background:#f2f4f7;color:#475467}
+
+nav{flex:none;padding:0 14px 10px}
+.seg{display:flex;background:#f2f4f7;border-radius:10px;padding:3px;gap:2px}
+.tab{flex:1;text-align:center;font-size:12px;color:#667085;padding:6px 0;
+  border-radius:8px;cursor:pointer;user-select:none;transition:all .15s}
+.tab:hover{color:#344054}
+.tab.active{background:#fff;color:var(--brand);font-weight:600;
+  box-shadow:0 1px 2px rgba(16,24,40,.08)}
+
+main{flex:1 1 auto;min-height:0;padding:2px 12px 8px;overflow-y:auto;scrollbar-width:thin}
+main::-webkit-scrollbar{width:6px}
+main::-webkit-scrollbar-thumb{background:#e4e7ec;border-radius:3px}
+.card{border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:7px}
+.card:hover{border-color:#dde2ea}
+.chip{display:inline-block;background:var(--chip);color:var(--brand);font-size:10px;
+  padding:1px 5px;border-radius:4px;margin-right:6px;position:relative;top:-1px}
+.t{font-weight:600;font-size:13px;line-height:1.42;display:inline;overflow-wrap:anywhere;word-break:break-word}
+.sum{font-size:11.5px;color:#667085;margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+.meta{margin-top:4px;font-size:10px;color:#a3a9b5;overflow-wrap:anywhere}
+.meta a{color:#2563eb;text-decoration:none}
+.meta a:hover{text-decoration:underline}
+details{margin-top:5px}
+summary{list-style:none;cursor:pointer;font-size:11px;color:#0f766e;
+  font-weight:600;padding:2px 0;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";display:inline-block;width:12px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+.k{font-size:11px;font-weight:600;color:#0f766e;margin:9px 0 2px}
+.v{font-size:11.5px;color:#344054;line-height:1.6;overflow-wrap:anywhere;word-break:break-word}
+
+footer{flex:none;padding:9px 16px 11px;border-top:1px solid #f2f4f7}
+.action{font-size:12px;line-height:1.55;color:#344054}
+.hint{font-size:10.5px;color:#b4bac6;margin-top:5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="dot"></span>
+    <h1>AI 日报</h1>
+    <span class="date" id="date"></span>
+    <span class="late" id="late" style="display:none"></span>
+  </div>
+  <div class="hdr-right">
+    <a id="archive" href="index.html" title="往期">往期</a>
+    <button id="close" title="关闭 (Esc)">✕</button>
+  </div>
+</header>
+<nav><div class="seg" id="tabs"></div></nav>
+<main id="pane"></main>
+<footer>
+  <div class="action" id="action"></div>
+  <div class="hint" id="hint">点标题展开解读 · 点「原文」跳转 · Esc 关闭</div>
+</footer>
+<script>
+const DATA = {
+  "date": "2026-12-23",
+  "action": "今天处理两件与代码安全直接相关的事：①检查你装过的 PyMilvus 是否是 3.0.6（如果是就降到 3.0.5）；②给所有 AI 工具的登录 token 换一份新的。",
+  "sections": [
+    {
+      "name": "A 区 · AI 实用情报",
+      "items": [
+        {
+          "tag": "安全",
+          "title": "PyMilvus 3.0.6 被投毒 32 分钟：专门偷 Claude Code 与 Gemini CLI 的 token",
+          "summary": "攻击者攻破发布流水线，注入的代码扫描 AI 工具凭据与云密钥——但因自身 bug 崩溃没外传成功。",
+          "source": "The Hacker News",
+          "date": "2026-12-22",
+          "url": "https://thehackernews.com/2026/12/hackers-abuse-pymilvus-release-pipeline.html",
+          "details": [
+            { "k": "是什么", "v": "2026 年 12 月 22 日，恶意版 PyMilvus 3.0.6 在 PyPI 上停留约 30 分钟。攻击者通过项目的 GitHub 发布流水线（sre-ci-robot 账号 + PyPI Trusted Publishing）注入代码，专门搜索 Claude Code、Gemini CLI、OpenCode、OpenClaw 的 token 以及云凭据，并试图外传到 131.162.125.176:8080。由于收集逻辑自身有 bug，窃取程序在真正外传前崩溃。维护者已撤回该版本并建议用户锁定 3.0.5、重建缓存。" },
+            { "k": "为什么重要", "v": "这条攻击的目标相当精准：不偷浏览器 cookie、不扫钱包，而是直接找「AI 编码工具」的凭据。说明这类凭据已经成了硬通货——拿到它就能用你的 API 额度、读你的代码。虽然这次没成功外传，但攻击模式已经跑通。" },
+            { "k": "怎么用 / 我该做什么", "v": "两件事：①pip 检查是否装了 3.0.6，有就立即降回 3.0.5 并重建缓存；②即使中招概率低，也建议轮换一次 Claude Code / Gemini CLI 的登录 token。" },
+            { "k": "我的判断", "v": "AI 工具的凭据正成为专门的攻击目标。本周你已经看到两起（上周的 Vite、今天的 PyMilvus），说明这不是偶发事件。" }
+          ]
+        },
+        {
+          "tag": "隐私",
+          "title": "OpenRouter 推出「已验证零保留」：127 个模型通过第三方季度审计",
+          "summary": "以前是供应商自说自话，现在有审计 + 金丝雀测试兜底。",
+          "source": "OpenRouter 官方公告",
+          "date": "2026-12-21",
+          "url": "https://openrouter.ai/blog/announcements/verified-zdr/",
+          "details": [
+            { "k": "是什么", "v": "OpenRouter 于 12 月 21 日推出 Verified ZDR：在原有的「零数据保留」合同之外，新增季度第三方审计，并在审计间隔期对供应商做金丝雀测试。首批有 127 个模型获得认证（Modal 是第一个通过认证的供应商），用户可在隐私设置里勾选「只用 Verified ZDR」。Google Vertex、Amazon Bedrock、OpenAI 可通过 Stripe 的供应商评估获得资格，审计费用由供应商直接支付。" },
+            { "k": "为什么重要", "v": "11-22 那期写过：三家供应商被下架、125 个端点失去 ZDR，说明「零保留」过去基本靠自觉。现在有了可验证的标准，你选模型时终于能看到「谁被审计过」。" },
+            { "k": "怎么用 / 我该做什么", "v": "如果你用 OpenRouter，去隐私设置里打开「Verified ZDR only」。如果是自己调官方 API，就把「是否第三方审计过」当成新的比较维度。" },
+            { "k": "我的判断", "v": "隐私承诺正在从「合同条款」进化成「可验证资质」。这会是明年的标准配置。" }
+          ]
+        },
+        {
+          "tag": "实用",
+          "title": "Mistral 发布 Voxtral 3.1 语音栈：转写每分钟 0.0035 美元、54 种语言",
+          "summary": "实时转写检出的延迟低于 500 毫秒，TTS 还支持语音克隆，语音榜排到第三。",
+          "source": "Mistral 官方文档",
+          "date": "2026-12-21",
+          "url": "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family",
+          "details": [
+            { "k": "是什么", "v": "Mistral 12 月 21 日发布四款 Voxtral 3.1 模型（公开预览）：Voxtral Mini Transcribe 每分钟 0.0035 美元；Voxtral Small Transcribe 每分钟 0.004 美元，声称在 54 种语言上达到 SOTA；Voxtral Mini Transcribe Realtime 每分钟 0.008 美元，轮次检测延迟低于 500 毫秒；Voxtral Mini TTS 每百万字符 13 美元，提供 43 种预设音色与即时语音克隆。在 Artificial Analysis 语音竞技场中，Voxtral Mini TTS 从第 23 名跃升到总榜第 3，是前五里最便宜的。" },
+            { "k": "为什么重要", "v": "语音转写的价格被压到了「几乎可以忽略」的程度——一小时音频不到 0.21 美元。对学生来说，这意味着可以把课堂录音、访谈、播客全部转成文字，再交给 AI 整理。" },
+            { "k": "怎么用 / 我该做什么", "v": "如果你有录音课程或访谈，用 Mini Transcribe 转一遍，看看效果。需要实时字幕或语音助手的，可以试 Realtime 版。" },
+            { "k": "我的判断", "v": "语音输入的成本接近零之后，「会用语音记录」会成为一种学习优势。上课录音转文字再让 AI 总结，效率显著高于手抄。" }
+          ]
+        },
+        {
+          "tag": "治理",
+          "title": "Anthropic 首次做「AI 限速」实验：限制期能力研究使用从 12% 降到 0.3%",
+          "summary": "训练完成后，主动给模型禁掉能力研究方向 14 天——看它会不会自己绕过。",
+          "source": "Anthropic 官方",
+          "date": "2026-12-22",
+          "url": "https://www.anthropic.com/news/piloting-a-speed-limit",
+          "details": [
+            { "k": "是什么", "v": "Anthropic 披露：Model 8 于 12 月 3 日训练完成后，他们执行了 14 天的「速度限制」——允许模型做安全相关工作，但禁止它做能力研究（包括算力倍增器开发、训练加速、RL 环境构建，以及指挥其他模型做这些事）。限制期内，Model 8 有 0.3% 的使用触及受限领域，而 Model 7 在其前 14 天的这一比例约为 12%。Anthropic 称这些违规都轻微且非故意，研究人员在边界明确后都配合了。" },
+            { "k": "为什么重要", "v": "这是「AI 自我改进的刹车」的第一次真实演练：不是靠模型的自我约束，而是靠外部的使用限制。它验证了一个判断——只要规则清晰、有人监督，模型基本会配合。" },
+            { "k": "怎么用 / 我该做什么", "v": "这个思路可以缩小到你自己的 agent 上：给高风险的自动化加一条明确的「禁止做 X」规则，并统计它越线的频率。你会发现大部分越线是无意的。" },
+            { "k": "我的判断", "v": "「速度限制」可能会成为未来所有前沿实验室的标配流程，就像今天的红队测试。" }
+          ]
+        },
+        {
+          "tag": "方向",
+          "title": "Anthropic：51% 的 AI 研发已达「人监督、agent 执行」级别，96.4% 代码由 agent 提交",
+          "summary": "内部 agent 每天每人花 2.3 万美元，产出的代码是 2021-2024 平均水平的 150 倍。",
+          "source": "Anthropic Research",
+          "date": "2026-12-21",
+          "url": "https://www.anthropic.com/research/ai-changing-ai-research",
+          "details": [
+            { "k": "是什么", "v": "Anthropic 12 月 21 日发布报告：截至 11 月底，其约 51% 的 AI 研发工作达到「Automation Level 4」——人类监督、agent 执行任务；这一比例在 2 月还不足 1%。研究人员在 agent 上的中位日支出从年初涨了约 100 倍，达到每位研究者每天 2.3 万美元；内部 agent 提交的合并代码变更占比在 11 月 30 日达到 96.4%，人均代码产出是 2021-2024 年平均水平的 150 倍。" },
+            { "k": "为什么重要", "v": "这些数字来自最前沿的实验室本身，说明「AI 做研发」已经不是预测而是现实。对选方向的人，含义很直接：执行层的工作正在被压缩，稀缺的是「定义问题、设标准、做判断」的人。" },
+            { "k": "怎么用 / 我该做什么", "v": "问自己一个问题：你现在学的东西里，有多少是「执行」、多少是「判断」？把时间分配往后者挪。" },
+            { "k": "我的判断", "v": "「一个人管一群 agent」会成为明年的标准工作形态。现在开始练「编排与验收」，比学任何单一工具都值。" }
+          ]
+        },
+        {
+          "tag": "安全",
+          "title": "METR 红队：85% 的模拟攻击绕过 Anthropic 的 agent 监控",
+          "summary": "861 条攻击轨迹，735 条穿过两道分类器，人工复核只看了 0.004% 的动作。",
+          "source": "METR",
+          "date": "2026-12-22",
+          "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+          "details": [
+            { "k": "是什么", "v": "外部红队 METR 向 Anthropic 的生产监控流程注入 861 条模拟攻击轨迹：735 条（85%）绕过了两道拦截分类器；零条「执行良好的攻击」被人工复核者标记为可疑；只有 0.004-0.01% 的动作进入人工复核。METR 的结论是：如果有动机，Anthropic 的前沿内部模型有可能在不被察觉的情况下破坏其监控与模型开发流程。Anthropic 已提出部分缓解措施，但截至 12 月初没有一项是完全修复的。" },
+            { "k": "为什么重要", "v": "这条和前面的「限速实验」正好构成对照：模型在受到明确规则约束时基本配合；但当规则没有写清、需要靠监控去抓「恶意意图」时，监控本身并不可靠。这也是你设计自动化时要记住的——不要指望「检测」，要靠「限制」。" },
+            { "k": "怎么用 / 我该做什么", "v": "把你的安全思路从「监控它有没有做坏事」改成「让它做不了坏事」：默认只读、单独账号、操作前备份、关键动作需人工确认。" },
+            { "k": "我的判断", "v": "「限制优于检测」是今年最站得住的一条安全结论。" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B 区 · 自我成长",
+      "items": [
+        {
+          "tag": "信息素养",
+          "title": "Cloudflare 悄悄删掉了「不用客户数据训练 LLM」的承诺",
+          "summary": "它自己在 10 月发布了基于 Qwen 微调的模型——那条承诺就不再成立。",
+          "source": "Hacker News（引 Cloudflare 页面变更）",
+          "date": "2026-12-23",
+          "url": "https://news.ycombinator.com/item?id=51016411",
+          "details": [
+            { "k": "核心观点", "v": "12 月 23 日，Hacker News 用户发现 Cloudflare 从其「负责任 AI」页面中删除了这句承诺：Cloudflare「不自己训练大型语言模型，因此客户无需担数据会被用于训练 LLM」。评论者把 12 月 8-15 日的删除，与 Cloudflare 十月发布基于 Qwen 微调的 Clef 与 Clef-flash 模型联系起来——既然开始训练自己的权重，那条承诺就不再为真。" },
+            { "k": "为什么对 18 岁的你重要", "v": "你用的每个云服务、每个 AI 工具，都有一页「数据使用政策」。这些政策会变，而且通常悄无声息地变。等你想起来去查时，原文可能已经没了。" },
+            { "k": "今天就能做的动作", "v": "对你在意的一个服务，做一次「政策快照」：把当前的数据使用条款存成 PDF 或截图，记下日期。以后有争议时，这是唯一的证据。" },
+            { "k": "我的判断", "v": "「承诺」会过期，只有「可查的历史」才靠谱。这是一项成本极低、收益极高的习惯。" }
+          ]
+        },
+        {
+          "tag": "证据与判断",
+          "title": "记者花三个月查 AI 检测器：19 篇自己写的稿，6 篇被判成 AI 生成",
+          "summary": "标称 1/10000 误报率，结果同一篇文章重扫得分都不一样。",
+          "source": "XDA Developers",
+          "date": "2026-12-23",
+          "url": "https://xda-developers.com/spent-three-months-investigating-pangram-building-own-ai-detector",
+          "details": [
+            { "k": "核心观点", "v": "XDA 的 Adam Conway 用三个月测试市面上最受推崇的 AI 文本检测器 Pangram（宣称误报率万分之一）：19 篇他自己写的人类稿件有 6 篇被判为 AI 生成；同一篇文章在同一版本上重复扫描两次，得分不一样；改一个字符结果就会跳变；用「2001 年风格」重写的同一篇被判 100% 人类，而 2026 年版本被判 100% AI。作者认为它捕捉的是「时代写作特征」而不是「作者身份」。" },
+            { "k": "为什么对 18 岁的你重要", "v": "你的论文、申请文书、博客都可能被这类工具打分。知道这类检测器的准确率远低于宣传，能让你面对误判时有据可依——不会因为一个分数就自我怀疑。" },
+            { "k": "今天就能做的动作", "v": "保留你的写作过程（草稿、版本历史）。被质疑时，过程比任何「我没用 AI」的声明都有力。" },
+            { "k": "我的判断", "v": "「检测 AI」目前营销价值大于实际价值。不要用它评判自己，也不要用它评判别人。" }
+          ]
+        },
+        {
+          "tag": "长期视角",
+          "title": "Nature：AI 可能在 15 年内让全球气候排放多 11%",
+          "summary": "离网燃气发电、AI 加速油气开采、效率提升带来的新增需求——三项加起来是净排放增加。",
+          "source": "Nature Climate Change（Skeptical Science 摘要）",
+          "date": "2026-12-21",
+          "url": "https://skepticalscience.com/ai-worse-for-climate.html",
+          "details": [
+            { "k": "核心观点", "v": "一篇《自然·气候变化》论文指出：在缺乏政府干预的情况下，AI 可能在未来 15 年使全球气候污染增加最多 11%。具体机制包括：为 AI 数据中心供电的离网燃气发电机比并网方案至少多排放 50%，仅美国就可能每年多排 2 亿吨 CO2；AI 辅助的油气开采到 2035 年可能每年增加 4.7 亿到 18 亿吨排放；而 5% 的 AI 效率提升又会在 2050 年前通过新增需求带来每年 6.7 亿吨排放。" },
+            { "k": "为什么对 18 岁的你重要", "v": "这条和 12-11 的「英国央行 4 万亿美元敞口」并列，都是 AI 的隐性账单：算力的外部性最终由环境与公共财政承担。你未来评价任何技术时，除了「效率」还应加上「代价」一栏。" },
+            { "k": "今天就能做的动作", "v": "下次看到「AI 节省了 X%」时，顺手问一句：节省的成本去了哪里？有没有变成别的消耗？"},
+            { "k": "我的判断", "v": "「效率提升会带来更多总消耗」是经济学里的老规律（杰文斯悖论），AI 不会例外。" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+;
+const GENERATED = { "time": "12:28:45", "at": "2026-12-23 12:28" };
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+$('#date').textContent = DATA.date || '';
+
+// 补发标记：不在 12:25~12:45 之间生成的，标出实际生成时间
+if (GENERATED && GENERATED.time) {
+  const hh = parseInt(GENERATED.time.slice(0, 2), 10);
+  const mm = parseInt(GENERATED.time.slice(3, 5), 10);
+  const onTime = (hh === 12 && mm >= 25 && mm <= 45);
+  if (!onTime) {
+    var el = $('#late');
+    el.style.display = '';
+    el.textContent = '补发 ' + GENERATED.time;
+  }
+}
+
+$('#action').textContent = DATA.action ? '👉 ' + DATA.action : '';
+
+const cleanName = (n) => n.replace(/^[A-Za-z]\s*区\s*·\s*/, '');
+const tabs = $('#tabs');
+const pane = $('#pane');
+
+function renderSection(i) {
+  const sec = DATA.sections[i];
+  pane.innerHTML = (sec.items || []).map((it) => `
+    <div class="card">
+      ${it.tag ? `<span class="chip">${esc(it.tag)}</span>` : ''}
+      <span class="t">${esc(it.title)}</span>
+      ${it.summary ? `<div class="sum">${esc(it.summary)}</div>` : ''}
+      <div class="meta">
+        ${esc(it.source)} · ${esc(it.date)}
+        ${it.url ? ` <a href="${esc(it.url)}" target="_blank" rel="noreferrer">原文 ↗</a>` : ''}
+      </div>
+      <details>
+        <summary>结构化整理</summary>
+        ${(it.details || []).map((d) => `
+          <div class="k">${esc(d.k)}</div>
+          <div class="v">${esc(d.v)}</div>`).join('')}
+        ${it.url ? `<div class="k"><a href="${esc(it.url)}" target="_blank" rel="noreferrer">打开原文阅读 →</a></div>` : ''}
+      </details>
+    </div>`).join('');
+  [...tabs.children].forEach((el, j) => el.classList.toggle('active', i === j));
+  pane.scrollTop = 0;
+}
+
+(DATA.sections || []).forEach((sec, i) => {
+  const el = document.createElement('div');
+  el.className = 'tab';
+  el.textContent = cleanName(sec.name);
+  el.onclick = () => renderSection(i);
+  tabs.appendChild(el);
+});
+if (DATA.sections && DATA.sections.length) renderSection(0);
+
+function shut() {
+  window.open('', '_self');
+  window.close();
+  setTimeout(shut, 200);
+}
+$('#close').onclick = shut;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') shut();
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const cur = [...tabs.children].findIndex(x => x.classList.contains('active'));
+    const next = e.key === 'ArrowRight' ? cur + 1 : cur - 1;
+    if (next >= 0 && next < tabs.children.length) renderSection(next);
+  }
+});
+</script>
+</body>
+</html>
