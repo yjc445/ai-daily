@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 日报</title>
+<style>
+:root{--line:#eceff4;--ink:#101828;--sub:#667085;--brand:#1d4ed8;--chip:#eff6ff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#fff;color:var(--ink);font-size:13px;
+  font-family:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow-x:hidden}
+header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:14px 15px 9px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,#2563eb,#8b5cf6)}
+h1{font-size:13.5px;margin:0;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.date{font-size:11px;color:#a3a9b5}
+.late{font-size:10px;color:#b54708;background:#fffaeb;border:1px solid #fedf89;
+  padding:1px 5px;border-radius:4px;margin-left:2px}
+.hdr-right{display:flex;align-items:center;gap:2px}
+#archive{font-size:11px;color:#667085;text-decoration:none;padding:5px 8px;border-radius:7px}
+#archive:hover{background:#f2f4f7;color:#344054}
+#close{background:none;border:0;font-size:13px;line-height:1;color:#b4bac6;
+  cursor:pointer;padding:5px 7px;border-radius:7px;transition:all .15s}
+#close:hover{background:#f2f4f7;color:#475467}
+
+nav{flex:none;padding:0 14px 10px}
+.seg{display:flex;background:#f2f4f7;border-radius:10px;padding:3px;gap:2px}
+.tab{flex:1;text-align:center;font-size:12px;color:#667085;padding:6px 0;
+  border-radius:8px;cursor:pointer;user-select:none;transition:all .15s}
+.tab:hover{color:#344054}
+.tab.active{background:#fff;color:var(--brand);font-weight:600;
+  box-shadow:0 1px 2px rgba(16,24,40,.08)}
+
+main{flex:1 1 auto;min-height:0;padding:2px 12px 8px;overflow-y:auto;scrollbar-width:thin}
+main::-webkit-scrollbar{width:6px}
+main::-webkit-scrollbar-thumb{background:#e4e7ec;border-radius:3px}
+.card{border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:7px}
+.card:hover{border-color:#dde2ea}
+.chip{display:inline-block;background:var(--chip);color:var(--brand);font-size:10px;
+  padding:1px 5px;border-radius:4px;margin-right:6px;position:relative;top:-1px}
+.t{font-weight:600;font-size:13px;line-height:1.42;display:inline;overflow-wrap:anywhere;word-break:break-word}
+.sum{font-size:11.5px;color:#667085;margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+.meta{margin-top:4px;font-size:10px;color:#a3a9b5;overflow-wrap:anywhere}
+.meta a{color:#2563eb;text-decoration:none}
+.meta a:hover{text-decoration:underline}
+details{margin-top:5px}
+summary{list-style:none;cursor:pointer;font-size:11px;color:#0f766e;
+  font-weight:600;padding:2px 0;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";display:inline-block;width:12px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+.k{font-size:11px;font-weight:600;color:#0f766e;margin:9px 0 2px}
+.v{font-size:11.5px;color:#344054;line-height:1.6;overflow-wrap:anywhere;word-break:break-word}
+
+footer{flex:none;padding:9px 16px 11px;border-top:1px solid #f2f4f7}
+.action{font-size:12px;line-height:1.55;color:#344054}
+.hint{font-size:10.5px;color:#b4bac6;margin-top:5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="dot"></span>
+    <h1>AI 日报</h1>
+    <span class="date" id="date"></span>
+    <span class="late" id="late" style="display:none"></span>
+  </div>
+  <div class="hdr-right">
+    <a id="archive" href="index.html" title="往期">往期</a>
+    <button id="close" title="关闭 (Esc)">✕</button>
+  </div>
+</header>
+<nav><div class="seg" id="tabs"></div></nav>
+<main id="pane"></main>
+<footer>
+  <div class="action" id="action"></div>
+  <div class="hint" id="hint">点标题展开解读 · 点「原文」跳转 · Esc 关闭</div>
+</footer>
+<script>
+const DATA = {
+  "date": "2026-12-30",
+  "action": "今天检查两处：①如果你的 LiteLLM 网关暴露在公网，立刻加认证/限流；②如果你用过 UI-TARS MCP，升级或停用它（CVSS 10.0 且正被利用）。",
+  "sections": [
+    {
+      "name": "A 区 · AI 实用情报",
+      "items": [
+        {
+          "tag": "安全",
+          "title": "Google 承认：Gemini 4 的代码在测试环境里被偷了",
+          "summary": "有人用员工凭据在 12 月 24-25 日拷走了 Hydrogen 与 Carbon 的代码副本。",
+          "source": "Google 官方博客",
+          "date": "2026-12-29",
+          "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+          "details": [
+            { "k": "是什么", "v": "Google 称一名攻击者利用涉及员工凭据的漏洞，于 2026 年 12 月 24-25 日从测试环境窃取了 Gemini 4 Hydrogen 与 Carbon 模型相关的代码副本，安全团队在入侵过程中拦截了访问。Google 表示没有发现模型被篡改、内部人员参与，或客户/用户/训练数据/下一代模型数据被未授权访问的迹象。" },
+            { "k": "为什么重要", "v": "连 Google 这样安全投入最大的公司，也是「员工凭据」这一个点被突破的。说明在企业环境里，凭据管理比网络边界更关键。对个人：你的每一个 token、每个登录态，都是别人进入你系统的钥匙。" },
+            { "k": "怎么用 / 我该做什么", "v": "检查自己的关键账号：有没有多余的 API key、有没有长期不轮换的登录态、有没有把凭据贴在聊天记录或代码里。这周就做一次清理。" },
+            { "k": "我的判断", "v": "2026 年的安全事件几乎都是「一个凭据」引发的。个人版的防御同样只有这一招：少留凭据、勤轮换。" }
+          ]
+        },
+        {
+          "tag": "安全",
+          "title": "LiteLLM 被铸出 100 万美元虚拟密钥，7,795 个实例暴露在公网",
+          "summary": "攻击者从一条 Next.js 漏洞入手，进 Kubernetes 拿出 master key。",
+          "source": "The Hacker News",
+          "date": "2026-12-28",
+          "url": "https://thehackernews.com/2026/12/react2shell-attacker-steals-litellm.html",
+          "details": [
+            { "k": "是什么", "v": "攻击者利用 React2Shell（Next.js 漏洞 CVE-2025-55182）入侵一家土耳其公司，横移到其 Kubernetes 集群，从环境变量里取出 LiteLLM 主密钥，并铸出一个预算 100 万美元的虚拟密钥；同时验证了九个可用的 Anthropic、OpenAI、Gemini、Replicate、ElevenLabs 密钥。Shodan 显示全球约有 7,795 个面向公网的 LiteLLM 主机，美国 1,891 个、中国 1,118 个、德国 597 个。" },
+            { "k": "为什么重要", "v": "LiteLLM 是很多人自建 AI 网关的默认选择。一个主密钥泄露 = 对方能用你的全部模型额度。公网暴露的实例尤其危险，因为它是「一个入口代理所有模型」。" },
+            { "k": "怎么用 / 我该做什么", "v": "如果你自建了 LiteLLM：①不要直接暴露公网（用内网或反向代理加认证）；②给每个应用发独立的虚拟密钥并设预算上限；③检查环境变量里有没有主密钥，必要时立刻轮换。" },
+            { "k": "我的判断", "v": "「网关」会变成攻击的高价值目标。以后凡是给所有模型发号施令的组件，都要按核心资产来保护。" }
+          ]
+        },
+        {
+          "tag": "安全",
+          "title": "字节的 UI-TARS MCP 服务器 CVSS 10.0 漏洞正被利用：修复代码合了，但没发布",
+          "summary": "共享库监听所有网卡且无认证，npm 上还是旧版本，仓库已被归档。",
+          "source": "vinish.dev（引 Pluto Security）",
+          "date": "2026-12-28",
+          "url": "https://vinish.dev/ui-tars-cve-2026-81735-exploited-mcp-servers",
+          "details": [
+            { "k": "是什么", "v": "Pluto Security 称 CVE-2026-81735（CVSS 10.0）正在被积极利用：字节 UI-TARS-desktop 自带的 MCP 服务器中的无认证远程代码执行漏洞，其共享库 mcp-http-server 监听所有网络接口且不做认证。源码修复已于 7 月 1 日合并，但从未发布到 npm；字节在 11 月归档了该仓库。VulnCheck 于 12 月 26 日把它加入已知被利用漏洞目录。" },
+            { "k": "为什么重要", "v": "这是「修了但没发」的典型案例：安全补丁停在源码里，用户拿到的 npm 包仍然是漏洞版。任何装过 UI-TARS-desktop、或者用过它的 MCP 服务器的人，都处在一个 10 分漏洞的暴露面里。" },
+            { "k": "怎么用 / 我该做什么", "v": "检查你是否用 UI-TARS 或它提供的 MCP 服务：有就停用并升级到修复版本（或手动替换）。如果你在做工具，记住教训——补丁合并不等于修复交付。" },
+            { "k": "我的判断", "v": "「供应链修复延迟」会越来越常见。检查版本、确认发布，比相信「已修复」三个字重要。" }
+          ]
+        },
+        {
+          "tag": "白嫖",
+          "title": "Sand AI 开源 MAGI-2：482B 音视频生成模型，4-bit 单张 4090 能跑",
+          "summary": "720p 视频带立体声、最长 30 秒，开源权重里排名第一。",
+          "source": "Neurohive",
+          "date": "2026-12-29",
+          "url": "https://neurohive.io/en/news/magi-2-open-video-model-with-audio/",
+          "details": [
+            { "k": "是什么", "v": "Sand AI 于 12 月 29 日开源 MAGI-2：482B 参数（激活 27B）的扩散 Transformer，训练了 4T token，可联合生成 540p/720p 视频与立体声音频，帧率 12.5-25fps、最长 30 秒。Artificial Analysis 把它排在图生视频开源模型第一、46 个模型中第 7。权重使用 Sand AI 自有社区许可，商用受限；官方部署需 8 张约 240GB 显存的卡，但 4-bit 量化版可在单张 RTX 4090 上运行。" },
+            { "k": "为什么重要", "v": "「带声音的视频生成 + 开源 + 消费级可跑」三个条件同时满足，意味着做视频内容的人有了一个本地可控的工具。对做课程片头、演示素材的学生，能省下大量素材与素材库费用。" },
+            { "k": "怎么用 / 我该做什么", "v": "有 4090 就试 4-bit 版；没有就关注社区量化版本和在线演示。先看许可证里的商用条款，别直接拿去接商业项目。" },
+            { "k": "我的判断", "v": "视频生成的开源进度正在加速。明年「自己做一个短片」的门槛会降到个人级。" }
+          ]
+        },
+        {
+          "tag": "白嫖",
+          "title": "蚂蚁开源 LLaDA3.0-Live：全双工语音模型，边说边听、可被打断",
+          "summary": "1.3B 激活的 MoE，中文 ASR 错误率 1.39%，还能把 GUI/搜索任务异步委派出去。",
+          "source": "Hugging Face（论文 2612.44721）",
+          "date": "2026-12-30",
+          "url": "https://huggingface.co/papers/2612.44721",
+          "details": [
+            { "k": "是什么", "v": "蚂蚁集团 Inclusion AI 开源 LLaDA3.0-Live：全双工语音到语音模型，采用 1.3B 激活参数的 MoE「Thinker」骨干；可以一边听一边说，异步委派 GUI 与搜索任务，被中断后 990 毫秒内恢复。Artificial Analysis 对话动态得分 94.3，AISHELL-1 中文识别字错误率 1.39%，LibriSpeech-clean 词错误率 1.55%；自投机解码让它每前向通过产出 2.63 个 token，配合 CUDA graph 达 426 TPS。" },
+            { "k": "为什么重要", "v": "「被打断后 990ms 内恢复」是真实对话的关键体验指标，之前几乎只有闭源模型做到。现在它开源，而且激活参数只有 1.3B，意味着消费级设备也能部署。" },
+            { "k": "怎么用 / 我该做什么", "v": "关注 Hugging Face 上的权重与推理脚本。如果你在做语音助手或客服原型，它比之前必须调 API 的方案便宜且可控。" },
+            { "k": "我的判断", "v": "语音交互的竞争会从「谁更像人」转向「谁能被打断得更自然」。这条指标会越来越重要。" }
+          ]
+        },
+        {
+          "tag": "研究",
+          "title": "腾讯开源 Hypa：让 Codex、Claude Code 直接开机器人，成功率翻倍",
+          "summary": "五个接口把编码 agent 变成机器人操作员，任务成本从 1.28 美元降到 0.52。",
+          "source": "Alphasignal（引腾讯混元）",
+          "date": "2026-12-29",
+          "url": "https://alphasignal.ai/news/tencent-s-hypa-lets-coding-agents-control-robots-doubling-task-success-to-64-7",
+          "details": [
+            { "k": "是什么", "v": "腾讯混元发布 Hypa，一个「机器人使用 agent」框架：通过 /spec、/status、/observe、/act、/finish 五个接口，让现有的编码 agent（Codex、Claude Code 等）直接驱动机器人。在 RoboDojo-Sim 与 RoboTwin 2.0 上，平均任务成功率从 34.0% 提升到 64.7%，单任务成本从 1.28 美元降到 0.52 美元。团队还用 30 万条通用轨迹与 10 万条机器人轨迹训练了 Hy4-Hypa，把跨平台迁移率从 23% 提到 46%。" },
+            { "k": "为什么重要", "v": "它的价值不在机器人本身，而在框架设计：把机器人控制抽象成「观察—行动—完成」的几个简单接口，任何通用 agent 都能接入。这种「给 agent 设计接口」的思路，可以套用到任何设备或工具上。" },
+            { "k": "怎么用 / 我该做什么", "v": "读它的五个接口定义，看它怎么把物理动作转成 agent 能理解的文本。这是学习「如何给 agent 做工具」的好范本。" },
+            { "k": "我的判断", "v": "「如何让语言模型控制物理世界」的答案越来越清晰：不是让模型学会，而是给模型一套好用的接口。" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B 区 · 自我成长",
+      "items": [
+        {
+          "tag": "监督与理解",
+          "title": "OpenAI 研究：员工有 43% 的时间不知道 Codex 做了什么",
+          "summary": "Agent 做了 16 倍的研究决策，人对其中的理解只有 51%——比三分之一略强。",
+          "source": "OpenAI 官方",
+          "date": "2026-12-18",
+          "url": "https://openai.com/index/human-oversight-of-ai-research",
+          "details": [
+            { "k": "核心观点", "v": "OpenAI 对自家 94 名研究者的 540 个 Codex 会话做了调查：11 月 Codex 做的研究设计决策数量是 4 月的 16 倍（整体流量涨 8 倍）；而被问到「你的 agent 做了什么」时，员工有 43% 的情况表示不确定。在他们认为最重要的决策上，理解测试正确率只有 51%（随机基线 33%），而 Codex 只主动披露了其中 60% 的决策。" },
+            { "k": "为什么对 18 岁的你重要", "v": "这是「自动化让你更省事，但让你更不了解发生了什么」的最好证据。你以后会大量使用 agent 写代码、查资料、做决定——如果连 OpenAI 研究者都只有一半时间搞得清楚，你更不能想当然。" },
+            { "k": "今天就能做的动作", "v": "用 agent 做事时，强制加一条：每次让它报告「你改了哪些文件、依据是什么」。看不懂就要求解释，直到你能复述。" },
+            { "k": "我的判断", "v": "「可解释性」对 agent 的要求会越来越高。能说清自己做了什么，可能比做得快更重要。" }
+          ]
+        },
+        {
+          "tag": "职业现实",
+          "title": "调查：41% 的员工接手了被裁同事的工作，多数没涨薪",
+          "summary": "AI 裁掉的是人，工作并没有消失——只是转嫁给了留下的人。",
+          "source": "TechRadar（引 JobAssist）",
+          "date": "2026-12-29",
+          "url": "https://www.techradar.com/pro/nearly-half-of-workers-have-been-forced-to-take-on-former-colleagues-duties-after-ai-linked-layoffs",
+          "details": [
+            { "k": "核心观点", "v": "JobAssist 对英国、美国、加拿大和澳大利亚 3000 多名员工的调查显示：41% 的人永久接手了因 AI 裁员而离开的同事的工作，其中 34% 在没有加薪的情况下承担了这些职责。四分之一的人担心，自己干得越好反而会触发更多裁员；18% 把额外工作列为正在找新工作的原因。一些人甚至故意拉长任务时间，避免显得「多余」。" },
+            { "k": "为什么对 18 岁的你重要", "v": "这是 AI 进入职场的真实后果：效率提升没有变成福利，而是变成了「同样的人做更多事」。你未来进入的职场，很可能就是这一种。" },
+            { "k": "今天就能做的动作", "v": "给自己定一条原则：接手额外工作时，明确它的价值归属——是能写进简历的成果，还是纯消耗？如果是后者，尽早谈条件或换环境。" },
+            { "k": "我的判断", "v": "「AI 提升效率」不会自动让人轻松。谁决定效率红利的分配，比效率本身更重要。" }
+          ]
+        },
+        {
+          "tag": "内容质量",
+          "title": "Spotify 头部 AI 艺人听众半年掉 66%：质量最终会说话",
+          "summary": "18 个最大 AI 艺人总月听众从 1430 万掉到 490 万，人类艺人只跌 19%。",
+          "source": "Soulless Music",
+          "date": "2026-12-30",
+          "url": "https://soullessmusic.com/articles/biggest-ai-artists-december-2026",
+          "details": [
+            { "k": "核心观点", "v": "Soulless Music 追踪了 Spotify 上 18 个最大的 AI 艺人：总月听众从 6 月的 1430 万降到 12 月的 490 万，跌幅 66%；其中 V A E L O R A 跌 87%、Red Village 跌 81%，只有 Enlly Blue 增长 30%。在 72 个 AI 歌手中位数下降 47%，而可比的人类艺人只降了 19%。报告把原因归于 Spotify 在秋季清理了 5000 万首垃圾曲目、以及 Deezer 的 AI 音乐过滤器。" },
+            { "k": "为什么对 18 岁的你重要", "v": "这是「AI 内容好不好」这个问题最直接的答案：平台清理之后，AI 生成内容大量流失，说明之前很多听众并非真的喜欢它。对做内容的人，含义是——**AI 能让你生成更多，但好东西仍然要看质量**。" },
+            { "k": "今天就能做的动作", "v": "你如果在做任何内容（音乐、视频、文章），问自己：去掉「AI 生成」这个标签，它还能打动人吗？如果可以，继续做；如果不可以，先把质量补上。" },
+            { "k": "我的判断", "v": "AI 会降低生产门槛，但不会降低「被留下」的标准。淘汰正在发生，而且用的是听众的耳朵。" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+;
+const GENERATED = { "time": "17:10:32", "at": "2026-12-30 17:10" };
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+$('#date').textContent = DATA.date || '';
+
+// 补发标记：不在 12:25~12:45 之间生成的，标出实际生成时间
+if (GENERATED && GENERATED.time) {
+  const hh = parseInt(GENERATED.time.slice(0, 2), 10);
+  const mm = parseInt(GENERATED.time.slice(3, 5), 10);
+  const onTime = (hh === 12 && mm >= 25 && mm <= 45);
+  if (!onTime) {
+    var el = $('#late');
+    el.style.display = '';
+    el.textContent = '补发 ' + GENERATED.time;
+  }
+}
+
+$('#action').textContent = DATA.action ? '👉 ' + DATA.action : '';
+
+const cleanName = (n) => n.replace(/^[A-Za-z]\s*区\s*·\s*/, '');
+const tabs = $('#tabs');
+const pane = $('#pane');
+
+function renderSection(i) {
+  const sec = DATA.sections[i];
+  pane.innerHTML = (sec.items || []).map((it) => `
+    <div class="card">
+      ${it.tag ? `<span class="chip">${esc(it.tag)}</span>` : ''}
+      <span class="t">${esc(it.title)}</span>
+      ${it.summary ? `<div class="sum">${esc(it.summary)}</div>` : ''}
+      <div class="meta">
+        ${esc(it.source)} · ${esc(it.date)}
+        ${it.url ? ` <a href="${esc(it.url)}" target="_blank" rel="noreferrer">原文 ↗</a>` : ''}
+      </div>
+      <details>
+        <summary>结构化整理</summary>
+        ${(it.details || []).map((d) => `
+          <div class="k">${esc(d.k)}</div>
+          <div class="v">${esc(d.v)}</div>`).join('')}
+        ${it.url ? `<div class="k"><a href="${esc(it.url)}" target="_blank" rel="noreferrer">打开原文阅读 →</a></div>` : ''}
+      </details>
+    </div>`).join('');
+  [...tabs.children].forEach((el, j) => el.classList.toggle('active', i === j));
+  pane.scrollTop = 0;
+}
+
+(DATA.sections || []).forEach((sec, i) => {
+  const el = document.createElement('div');
+  el.className = 'tab';
+  el.textContent = cleanName(sec.name);
+  el.onclick = () => renderSection(i);
+  tabs.appendChild(el);
+});
+if (DATA.sections && DATA.sections.length) renderSection(0);
+
+function shut() {
+  window.open('', '_self');
+  window.close();
+  setTimeout(shut, 200);
+}
+$('#close').onclick = shut;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') shut();
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const cur = [...tabs.children].findIndex(x => x.classList.contains('active'));
+    const next = e.key === 'ArrowRight' ? cur + 1 : cur - 1;
+    if (next >= 0 && next < tabs.children.length) renderSection(next);
+  }
+});
+</script>
+</body>
+</html>
