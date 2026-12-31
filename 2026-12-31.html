@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 日报</title>
+<style>
+:root{--line:#eceff4;--ink:#101828;--sub:#667085;--brand:#1d4ed8;--chip:#eff6ff}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#fff;color:var(--ink);font-size:13px;
+  font-family:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow-x:hidden}
+header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:14px 15px 9px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,#2563eb,#8b5cf6)}
+h1{font-size:13.5px;margin:0;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.date{font-size:11px;color:#a3a9b5}
+.late{font-size:10px;color:#b54708;background:#fffaeb;border:1px solid #fedf89;
+  padding:1px 5px;border-radius:4px;margin-left:2px}
+.hdr-right{display:flex;align-items:center;gap:2px}
+#archive{font-size:11px;color:#667085;text-decoration:none;padding:5px 8px;border-radius:7px}
+#archive:hover{background:#f2f4f7;color:#344054}
+#close{background:none;border:0;font-size:13px;line-height:1;color:#b4bac6;
+  cursor:pointer;padding:5px 7px;border-radius:7px;transition:all .15s}
+#close:hover{background:#f2f4f7;color:#475467}
+
+nav{flex:none;padding:0 14px 10px}
+.seg{display:flex;background:#f2f4f7;border-radius:10px;padding:3px;gap:2px}
+.tab{flex:1;text-align:center;font-size:12px;color:#667085;padding:6px 0;
+  border-radius:8px;cursor:pointer;user-select:none;transition:all .15s}
+.tab:hover{color:#344054}
+.tab.active{background:#fff;color:var(--brand);font-weight:600;
+  box-shadow:0 1px 2px rgba(16,24,40,.08)}
+
+main{flex:1 1 auto;min-height:0;padding:2px 12px 8px;overflow-y:auto;scrollbar-width:thin}
+main::-webkit-scrollbar{width:6px}
+main::-webkit-scrollbar-thumb{background:#e4e7ec;border-radius:3px}
+.card{border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:7px}
+.card:hover{border-color:#dde2ea}
+.chip{display:inline-block;background:var(--chip);color:var(--brand);font-size:10px;
+  padding:1px 5px;border-radius:4px;margin-right:6px;position:relative;top:-1px}
+.t{font-weight:600;font-size:13px;line-height:1.42;display:inline;overflow-wrap:anywhere;word-break:break-word}
+.sum{font-size:11.5px;color:#667085;margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+.meta{margin-top:4px;font-size:10px;color:#a3a9b5;overflow-wrap:anywhere}
+.meta a{color:#2563eb;text-decoration:none}
+.meta a:hover{text-decoration:underline}
+details{margin-top:5px}
+summary{list-style:none;cursor:pointer;font-size:11px;color:#0f766e;
+  font-weight:600;padding:2px 0;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";display:inline-block;width:12px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+.k{font-size:11px;font-weight:600;color:#0f766e;margin:9px 0 2px}
+.v{font-size:11.5px;color:#344054;line-height:1.6;overflow-wrap:anywhere;word-break:break-word}
+
+footer{flex:none;padding:9px 16px 11px;border-top:1px solid #f2f4f7}
+.action{font-size:12px;line-height:1.55;color:#344054}
+.hint{font-size:10.5px;color:#b4bac6;margin-top:5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="dot"></span>
+    <h1>AI 日报</h1>
+    <span class="date" id="date"></span>
+    <span class="late" id="late" style="display:none"></span>
+  </div>
+  <div class="hdr-right">
+    <a id="archive" href="index.html" title="往期">往期</a>
+    <button id="close" title="关闭 (Esc)">✕</button>
+  </div>
+</header>
+<nav><div class="seg" id="tabs"></div></nav>
+<main id="pane"></main>
+<footer>
+  <div class="action" id="action"></div>
+  <div class="hint" id="hint">点标题展开解读 · 点「原文」跳转 · Esc 关闭</div>
+</footer>
+<script>
+const DATA = {
+  "date": "2026-12-31",
+  "action": "跨年夜前做一次「信息卫生」体检：把三个重要账号的密码/二次验证过一遍，并把手机里不再用的旧登录态退出。",
+  "sections": [
+    {
+      "name": "A 区 · AI 实用情报",
+      "items": [
+        {
+          "tag": "安全",
+          "title": "新加坡连环数据泄露：樟宜机场 170 万旅客护照数据被盗",
+          "summary": "博彩公司 49.4 万人、公共医疗 110 万条记录同时暴露，官方归因 AI 加速攻击。",
+          "source": "Bloomberg",
+          "date": "2026-12-30",
+          "url": "https://www.bloomberg.com/news/articles/2026-12-30/singapore-cyberattacks-expose-millions-of-records-as-ai-fuels-hacking-threats",
+          "details": [
+            { "k": "是什么", "v": "新加坡遭遇一连串数据泄露，网络安全局归因于 AI 加速的黑客攻击：樟宜机场集团约 170 万旅客的护照数据被盗；新加坡博彩公司 49.4 万客户的身份证与地址泄露；公共医疗系统 110 万条记录暴露。新加坡在 12 月 21 日提高了全国网络威胁警戒级别。" },
+            { "k": "为什么重要", "v": "机场、医疗、博彩这三个系统分别对应「旅行」「健康」「金融」的高敏数据。AI 让攻击者可以更快地扫描与利用漏洞，泄露的规模和速度都在上升。" },
+            { "k": "怎么用 / 我该做什么", "v": "如果你在近期去过新加坡、或使用过相关服务，留意官方通知。平时做三件事：重要账号开启二次验证、不同网站不用同一密码、证件照片别长期存在聊天记录里。" },
+            { "k": "我的判断", "v": "「AI 加速攻击」不再是预测，是正在发生的事故统计。个人的防守只能靠基础 hygiene。" }
+          ]
+        },
+        {
+          "tag": "政策",
+          "title": "美国芯片出口管制现代化法案将成法：特朗普不签字让它自动生效",
+          "summary": "参议院一致通过、众议院 331 比 0，北京警告「坚决反制」，台湾表态支持。",
+          "source": "Reuters",
+          "date": "2026-12-30",
+          "url": "https://www.reuters.com/world/china/china-blames-taiwan-betraying-its-own-interests-over-us-chip-bill-2026-12-30/",
+          "details": [
+            { "k": "是什么", "v": "《出口管制现代化法案》在参议院一致通过、众议院 331 比 0 通过后，总统特朗普表示将不签字而让它自动成为法律（allow to become law without signature）。法案限制向中国出口先进 AI 芯片、收紧反走私保障并扩大国会对许可证的监督。中国国台办指责台湾民进党支持该法案是「背叛」台湾半导体产业，并警告将坚决反制；台北称特朗普的说法「有误」但坚持与美国合作。" },
+            { "k": "为什么重要", "v": "这是本轮芯片管制里立法层级最高的一次，意味着管制会变得更长期、更难被行政令逆转。对全球算力供应链、尤其是亚洲的芯片与云服务，都会产生持续影响。" },
+            { "k": "怎么用 / 我该做什么", "v": "如果你关注半导体或 AI 硬件方向，把这条记进你的「政策时间线」。它会影响未来几年的设备采购、云服务可用性与价格。" },
+            { "k": "我的判断", "v": "芯片管制的「立法化」意味着不确定性下降，但限制的刚性上升。" }
+          ]
+        },
+        {
+          "tag": "算力",
+          "title": "摩尔线程发布 S6000：算力 3 倍，号称 10 万卡集群计划",
+          "summary": "KUAE 3.0 目标 240 EFLOPS、185MW，京东参与建设；S5000 已出货 2 万张。",
+          "source": "Caixin Global",
+          "date": "2026-12-29",
+          "url": "https://www.caixinglobal.com/2026-12-29/chinas-moore-threads-unveils-new-ai-chip-100000-gpu-cluster-plan-102520232.html",
+          "details": [
+            { "k": "是什么", "v": "中国 GPU 厂商摩尔线程发布 MTT S6000 数据中心加速卡，宣称 AI 算力是 S5000 的 3 倍、显存带宽 2.7 倍、能效提升 50%。同时公布 KUAE 3.0 计划：一个 10 万 GPU 的集群，目标 240 EFLOPS、功耗 185MW，采用连接 256 张 GPU 的 C256 超节点，京东为建设伙伴。消息公布后公司股价涨 10.2%，此前 S5000 已向一位未披露客户出货 2 万张。" },
+            { "k": "为什么重要", "v": "国产 GPU 正在从「能用」走向「集群化」。10 万卡、240 EFLOPS 的规模如果落地，会显著缓解对英伟达的依赖——这对你未来能用到什么模型、什么价格有直接影响。" },
+            { "k": "怎么用 / 我该做什么", "v": "关注它是否真的交付。这类新闻的检验标准只有一个：有多少卡实际在跑训练/推理任务。" },
+            { "k": "我的判断", "v": "国产算力的竞争点已从「单卡性能」转向「集群与软件生态」。成败看生态，不看参数。" }
+          ]
+        },
+        {
+          "tag": "政策",
+          "title": "中国四足机器人出口许可证生效：性能超标就要批，软件也算",
+          "summary": "时速 20 公里、续航 15 公里、跳 60 厘米、65 公斤以上——任一指标就触发，宇树 B2 在内。",
+          "source": "Startup Fortune",
+          "date": "2026-12-29",
+          "url": "https://startupfortune.com/chinas-robot-dog-export-licenses-take-effect-and-reach-the-software-too/",
+          "details": [
+            { "k": "是什么", "v": "中国商务部第 63 号公告的四足机器人出口许可制度于 12 月 29 日生效，管制范围包括整机、集成关节与训练软件。只要满足任一指标——时速 20 公里、续航 15 公里、跳 60 厘米、65 公斤以上、或可在 55°C 以上/零下 30°C 以下工作——就需要许可；软件条款覆盖所有四足机器人的操作系统、仿真工具与训练系统。商务部有 45 个工作日决定是否发证。" },
+            { "k": "为什么重要", "v": "这是「具身智能」第一次被列入出口管制。说明机器人已经从科研产品变成战略物资，也意味着相关技术的跨境流动会更难。" },
+            { "k": "怎么用 / 我该做什么", "v": "如果你在机器人方向学习或做项目，注意合规边界：涉及出口的软件与模型也可能需要许可。做开源时先想清楚分发范围。" },
+            { "k": "我的判断", "v": "机器人的「管制时代」开始了。这对国内产业的短期出口是限制，长期可能倒逼自主生态。" }
+          ]
+        },
+        {
+          "tag": "算力",
+          "title": "甲骨文向博通借 160 亿美元，专门买 OpenAI 的「Jalapeño」推理芯片",
+          "summary": "甲骨文持有芯片、租给 OpenAI——模型公司不用自己扛硬件成本。",
+          "source": "The Information",
+          "date": "2026-12-29",
+          "url": "https://www.theinformation.com/articles/oracle-borrowing-16-billion-buy-openais-jalapeno-chips",
+          "details": [
+            { "k": "是什么", "v": "The Information 12 月 29 日报道：甲骨文安排向博通借款最多 160 亿美元，用于购买 OpenAI 定制的 Jalapeño 推理芯片——这是 OpenAI 首次此类融资安排。结构上甲骨文直接持有芯片，再把算力租回给 OpenAI，让后者不必承担前期硬件成本。此前甲骨文还披露过另一笔 157 亿美元的供应商融资，5.5% 固定利率、五年期、以设备抵押。" },
+            { "k": "为什么重要", "v": "这是一条典型的「算力金融化」路径：模型公司出设计、芯片厂出制造、云厂商出资金与持有，最后按使用收费。它降低了模型公司的资本压力，但也把风险集中到了云厂商与贷方身上。" },
+            { "k": "怎么用 / 我该做什么", "v": "以后看到「模型公司自建数据中心」的新闻，先问一句：钱是谁出的、设备归谁。答案决定了谁在承担风险。" },
+            { "k": "我的判断", "v": "AI 基建正在越来越像房地产：出设计的人、出钱的人、持有资产的人分开。理解这套结构，才能看懂行业新闻。" }
+          ]
+        },
+        {
+          "tag": "金融",
+          "title": "摩根士丹利：AI 债务发行 2027 年见顶，约 9400 亿美元",
+          "summary": "2026 年约 6670 亿，明年再涨四成；CoreWeave 发债成本接近 15%，微软约 5%。",
+          "source": "Dataconomy",
+          "date": "2026-12-28",
+          "url": "https://dataconomy.com/2026/12/28/morgan-stanley-sees-ai-debt-issuance-hitting-940-billion/",
+          "details": [
+            { "k": "是什么", "v": "摩根士丹利预测 AI 相关债券发行将在 2027 年达到约 9400 亿美元峰值（2026 年约 6670 亿），原因是超大规模厂商的经营现金流跟不上资本开支，且贷方会按信用质量明显分化。仅以芯片为抵押的融资就预计约 3500 亿美元；甲骨文新债利差约为 Meta 同类债券的 2.2 倍，CoreWeave 发债成本接近 15%，而微软约 5%。" },
+            { "k": "为什么重要", "v": "同是「AI 债券」，成本相差三倍。这说明贷方已经在区分「谁真能赚钱」和「谁在讲故事」。对求职者与投资者，这个分化信号比任何模型榜单都更能指示行业下一步。" },
+            { "k": "怎么用 / 我该做什么", "v": "把「融资成本」加进你评估一家 AI 公司的清单：它借钱贵不贵，决定了它能不能撑到盈利。" },
+            { "k": "我的判断", "v": "2027 年 AI 行业的洗牌会更多发生在资本市场，而不是模型能力上。" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B 区 · 自我成长",
+      "items": [
+        {
+          "tag": "数学与验证",
+          "title": "匿名 100GB 的 Langlands 证明：MIT 主导的审计暂未发现错误",
+          "summary": "1800 万行、AI 辅助生成，匿名作者——这可能是数学史上最大规模的一次「可验证研究」。",
+          "source": "Scientific American",
+          "date": "2026-12-30",
+          "url": "https://www.scientificamerican.com/article/was-maths-grand-unified-theory-just-solved-by-ai/",
+          "details": [
+            { "k": "核心观点", "v": "12 月 25 日，一名匿名 GitHub 用户发布了一份近 100GB、约 1800 万行、AI 辅助完成的长篇证明，声称对所有一般线性群建立了 Langlands 纲领，文体线索指向 Anthropic 的数学家 Levent Alpöge。由 MIT 领导的独立审计（同样借助 AI）目前尚未发现错误，但审查仍在进行。" },
+            { "k": "为什么对 18 岁的你重要", "v": "这条最值得注意的不是「AI 证明了难题」，而是「证明的验证方式变了」：过去靠同行评议，现在靠机器可检查的形式化代码。你以后做任何研究，能被程序验证的部分会越来越值钱。" },
+            { "k": "今天就能做的动作", "v": "检查你最近的一个作业或项目：能否写一段自动检查（测试、脚本、对照校验）来证明它是对的？没有就补上。" },
+            { "k": "我的判断", "v": "「可验证性」正在成为比「正确性」更高的标准。这个趋势对个人项目的启示是：先让结果可验证，再谈更多功能。" }
+          ]
+        },
+        {
+          "tag": "评估与学习",
+          "title": "清华团队发布 DyBenchEval：评估「AI 自己出题考 AI」的能力",
+          "summary": "静态题库被污染之后，让模型生成动态测试成为新的评测方向。",
+          "source": "arXiv（2612.47046，EMNLP 2026 Findings）",
+          "date": "2026-12-30",
+          "url": "https://arxiv.org/abs/2612.47046",
+          "details": [
+            { "k": "核心观点", "v": "清华相关团队发布 DyBenchEval：用于系统评估大模型「生成动态评测」能力的框架，覆盖四个领域、七类任务，提出跨数据填充的增强方法，并评测了 11 个开源与闭源模型。它提供连贯性、正确性与多样性等多维指标，目的是缓解「静态基准被训练数据污染」的问题。" },
+            { "k": "为什么对 18 岁的你重要", "v": "这条直接对应你之前看到的那条判断：AI 会答题，但不会出好题。现在连「出题」也成了被测量的能力。学会给自己出题（自测），比刷现成题库更能检验掌握程度。" },
+            { "k": "今天就能做的动作", "v": "今天学完的内容，自己出三道题（而不是做题），第二天再答一遍。出题过程会暴露你理解的盲区。" },
+            { "k": "我的判断", "v": "「会设计评测」是接下来最有价值的能力之一——因为它也是判断 AI 是否真的有用的唯一办法。" }
+          ]
+        },
+        {
+          "tag": "安全思维",
+          "title": "Trapman：一个用「无限迷宫」耗光 AI 攻击者 token 的蜜罐",
+          "summary": "48,384 个假主机、13 类假服务，没有真 shell——让攻击 agent 在循环里烧钱。",
+          "source": "GitHub（colombo-77/trapman）",
+          "date": "2026-12-30",
+          "url": "https://github.com/colombo-77/trapman",
+          "details": [
+            { "k": "核心观点", "v": "开发者发布 Trapman：一个 Node.js 蜜罐，专为消耗自主 AI 攻击 agent（例如 ARTEX）的 token 与运行时间而设计。它生成确定但无尽的假服务网络（紧凑模式下 48,384 个主机、13 种服务类型），背后没有真正的 shell，每个线索都引向更多诱饵服务。项目无外部依赖，并带有被动仪表盘追踪访客行为。" },
+            { "k": "为什么对 18 岁的你重要", "v": "这是「成本不对称」的绝妙应用：防御方用便宜的假环境，让攻击方的模型调用变成真金白银的消耗。它说明安全不只是「挡住」，还可以「拖慢、变贵」。" },
+            { "k": "今天就能做的动作", "v": "把「让对手变贵」这个思路用在你自己的学习或工作里：遇到拖延或干扰时，能否设计一个机制，让它们的代价上升？"},
+            { "k": "我的判断", "v": "当攻击的边际成本很低时，最有创意的防守往往是让它变得不划算。" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+;
+const GENERATED = { "time": "12:30:27", "at": "2026-12-31 12:30" };
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+$('#date').textContent = DATA.date || '';
+
+// 补发标记：不在 12:25~12:45 之间生成的，标出实际生成时间
+if (GENERATED && GENERATED.time) {
+  const hh = parseInt(GENERATED.time.slice(0, 2), 10);
+  const mm = parseInt(GENERATED.time.slice(3, 5), 10);
+  const onTime = (hh === 12 && mm >= 25 && mm <= 45);
+  if (!onTime) {
+    var el = $('#late');
+    el.style.display = '';
+    el.textContent = '补发 ' + GENERATED.time;
+  }
+}
+
+$('#action').textContent = DATA.action ? '👉 ' + DATA.action : '';
+
+const cleanName = (n) => n.replace(/^[A-Za-z]\s*区\s*·\s*/, '');
+const tabs = $('#tabs');
+const pane = $('#pane');
+
+function renderSection(i) {
+  const sec = DATA.sections[i];
+  pane.innerHTML = (sec.items || []).map((it) => `
+    <div class="card">
+      ${it.tag ? `<span class="chip">${esc(it.tag)}</span>` : ''}
+      <span class="t">${esc(it.title)}</span>
+      ${it.summary ? `<div class="sum">${esc(it.summary)}</div>` : ''}
+      <div class="meta">
+        ${esc(it.source)} · ${esc(it.date)}
+        ${it.url ? ` <a href="${esc(it.url)}" target="_blank" rel="noreferrer">原文 ↗</a>` : ''}
+      </div>
+      <details>
+        <summary>结构化整理</summary>
+        ${(it.details || []).map((d) => `
+          <div class="k">${esc(d.k)}</div>
+          <div class="v">${esc(d.v)}</div>`).join('')}
+        ${it.url ? `<div class="k"><a href="${esc(it.url)}" target="_blank" rel="noreferrer">打开原文阅读 →</a></div>` : ''}
+      </details>
+    </div>`).join('');
+  [...tabs.children].forEach((el, j) => el.classList.toggle('active', i === j));
+  pane.scrollTop = 0;
+}
+
+(DATA.sections || []).forEach((sec, i) => {
+  const el = document.createElement('div');
+  el.className = 'tab';
+  el.textContent = cleanName(sec.name);
+  el.onclick = () => renderSection(i);
+  tabs.appendChild(el);
+});
+if (DATA.sections && DATA.sections.length) renderSection(0);
+
+function shut() {
+  window.open('', '_self');
+  window.close();
+  setTimeout(shut, 200);
+}
+$('#close').onclick = shut;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') shut();
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const cur = [...tabs.children].findIndex(x => x.classList.contains('active'));
+    const next = e.key === 'ArrowRight' ? cur + 1 : cur - 1;
+    if (next >= 0 && next < tabs.children.length) renderSection(next);
+  }
+});
+</script>
+</body>
+</html>
